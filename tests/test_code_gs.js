@@ -32,7 +32,8 @@ ok(post({action:'update',id,patch:{statut:'Annulee'}}).status===401,'update sans
 ok(post({action:'importRows',rows:[]}).status===401,'importRows sans jeton -> 401');
 ok(post({action:'importResults',results:[]}).status===401,'importResults sans jeton -> 401');
 let pub=get({action:'list'}).declarations[0]; ok(!('email_intervenant' in pub)&&!('declarant_email' in pub),'lecture publique sans e-mails');
-let adm=get({action:'list',token:tok}).declarations[0]; ok(adm.email_intervenant==='p@x.sn','lecture coordination complète');
+let adm=get({action:'list',token:tok}).declarations[0]; ok(adm.declarant_email==='d@x.sn','lecture coordination : e-mail du collègue déclarant présent');
+ok(adm.email_intervenant==='','e-mail de l\'enseignant jamais enregistré');
 ok(post({action:'update',id,patch:{statut:'Programmee',cmid:'1234'},token:tok}).updated===1,'update avec jeton');
 ok(get({action:'list',token:tok}).declarations[0].lien_moodle.includes('1234'),'lien Moodle généré');
 ok(post({action:'update',id,patch:{statut:'Pirate'},token:tok}).updated===1 && get({action:'list',token:tok}).declarations[0].statut==='Programmee','statut invalide ignoré');

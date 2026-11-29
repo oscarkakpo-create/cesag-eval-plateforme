@@ -465,7 +465,6 @@ def load_pilot_seed(programs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
         classe = str(row[1] or "").strip()
         module = str(row[2] or "").strip()
         intervenant = str(row[3] or "").strip()
-        email = str(row[4] or "").strip()
         cmid = str(row[5] or "").strip()
         lien = str(row[7] or "").strip()
 
@@ -474,8 +473,8 @@ def load_pilot_seed(programs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
 
         if intervenant:
             key = normalize_text(intervenant)
-            if key not in intervenants_map or (email and not intervenants_map[key]["email"]):
-                intervenants_map[key] = {"nom": intervenant, "email": email}
+            if key not in intervenants_map:
+                intervenants_map[key] = {"nom": intervenant}
 
         niveau, programme, code_ecue, semestre = guess_program_for_class(
             classe, module, programs
@@ -507,7 +506,7 @@ def load_pilot_seed(programs: list[dict[str, Any]]) -> tuple[list[dict[str, Any]
                 "code_ecue": code_ecue,
                 "module": module,
                 "intervenant": intervenant,
-                "email_intervenant": email,
+                "email_intervenant": "",
                 "date_fin_module": "",
                 "declarant_nom": "Pilote Coordination 26-27",
                 "declarant_email": "",

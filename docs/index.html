@@ -593,7 +593,7 @@
   <div id="importModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 id="importModalTitle">Importer un tableau collègue (4 colonnes)</h3>
+        <h3 id="importModalTitle">Importer un tableau collègue (3 colonnes)</h3>
         <button class="modal-close" data-close-modal="importModal" type="button" aria-label="Fermer">&times;</button>
       </div>
       <div class="modal-body">
@@ -620,7 +620,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="importPasteTextarea">Ou coller directement les lignes depuis votre tableur (Ctrl+V)</label>
-          <textarea id="importPasteTextarea" class="textarea" rows="4" placeholder="Modules	Intervenants	Classe	Adresse email&#10;Droit de la concurrence	M. Prénom NOM	MACG1 Jour A	prenom.nom@cesag.edu.sn"></textarea>
+          <textarea id="importPasteTextarea" class="textarea" rows="4" placeholder="Modules	Intervenants	Classe&#10;Droit de la concurrence	M. Prénom NOM	MACG1 Jour A"></textarea>
         </div>
         <div id="importPreviewArea" class="import-preview hidden"></div>
       </div>
@@ -665,10 +665,6 @@
           <div class="form-group">
             <label class="form-label" for="editIntervenant">Intervenant</label>
             <input id="editIntervenant" class="input" type="text" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="editEmail">Email intervenant</label>
-            <input id="editEmail" class="input" type="email">
           </div>
         </div>
         <div class="form-row-3">

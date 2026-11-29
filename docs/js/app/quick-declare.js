@@ -162,7 +162,6 @@ async function sendQuick(prog, ecue, classe, prof, force) {
   }
   const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
   const declarant_email = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
-  const lecturer = getKnownLecturers().find((l) => normalizeText(l.nom) === normalizeText(prof));
   const dateOuv = $("defaultDateOuverture")?.value || todayIso();
   const item = {
     niveau: prog.niveau,
@@ -172,7 +171,6 @@ async function sendQuick(prog, ecue, classe, prof, force) {
     code_ecue: ecue.code,
     module: ecue.titre,
     intervenant: prof,
-    email_intervenant: (lecturer && lecturer.email) || "",
     date_ouverture: dateOuv,
     date_cloture: $("defaultDateCloture")?.value || "",
     date_fin_module: dateOuv,
@@ -235,7 +233,6 @@ function addSelectedEcue(prog, ecue) {
     code_ecue: ecue.code,
     module: ecue.titre,
     intervenant: "",
-    email_intervenant: "",
     date_ouverture: dateOuv,
     date_cloture: dateClot,
     date_fin_module: dateOuv,
@@ -246,14 +243,12 @@ function addSelectedEcue(prog, ecue) {
 function getKnownLecturers() {
   const map = new Map();
   (state.catalog.intervenants_connus || []).forEach((x) => {
-    if (x.nom) map.set(normalizeText(x.nom), { nom: x.nom, email: x.email || "" });
+    if (x.nom) map.set(normalizeText(x.nom), { nom: x.nom });
   });
   state.declarations.forEach((d) => {
     if (d.intervenant) {
       const k = normalizeText(d.intervenant);
-      if (!map.has(k) || (d.email_intervenant && !map.get(k).email)) {
-        map.set(k, { nom: d.intervenant, email: d.email_intervenant || "" });
-      }
+      if (!map.has(k)) map.set(k, { nom: d.intervenant });
     }
   });
   return Array.from(map.values()).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
@@ -299,8 +294,6 @@ function renderSelectedModules() {
   }
 
   const dupNames = [];
-  const lecturers = getKnownLecturers();
-  const lecturerEmailLookup = new Map(lecturers.map((l) => [normalizeText(l.nom), l.email]));
 
   container.innerHTML = items
     .map((item) => {
@@ -316,14 +309,10 @@ function renderSelectedModules() {
             </div>
             <button class="btn btn-xs btn-danger-soft" type="button" data-remove-key="${escapeHtml(item.key)}">Retirer</button>
           </div>
-          <div class="form-row-2">
+          <div>
             <div class="form-group">
               <label class="form-label">Intervenant <span class="muted-small">(ex : M. Diouf)</span></label>
               <input class="input input-sm" type="text" list="intervenantsDatalist" data-field="intervenant" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.intervenant)}" placeholder="Nom de l'enseignant (ou laisser vide)">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Email intervenant <span class="muted-small">(facultatif)</span></label>
-              <input class="input input-sm" type="email" data-field="email_intervenant" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.email_intervenant)}" placeholder="Optionnel">
             </div>
           </div>
           <div class="form-row-2">
@@ -367,16 +356,6 @@ function renderSelectedModules() {
       if (!entry) return;
       const field = inp.dataset.field;
       entry[field] = inp.value;
-      if (field === "intervenant") {
-        const autoEmail = lecturerEmailLookup.get(normalizeText(inp.value));
-        if (autoEmail && !entry.email_intervenant) {
-          entry.email_intervenant = autoEmail;
-          const emailInput = container.querySelector(
-            `input[data-field="email_intervenant"][data-key="${CSS.escape(inp.dataset.key)}"]`
-          );
-          if (emailInput) emailInput.value = autoEmail;
-        }
-      }
     });
   });
 }
@@ -403,7 +382,6 @@ async function handleSubmitDeclarations() {
     code_ecue: x.code_ecue,
     module: x.module,
     intervenant: x.intervenant.trim() || "Enseignant à préciser",
-    email_intervenant: x.email_intervenant.trim(),
     date_ouverture: x.date_ouverture || $("defaultDateOuverture")?.value || todayIso(),
     date_cloture: x.date_cloture || $("defaultDateCloture")?.value || "",
     date_fin_module: x.date_ouverture || $("defaultDateOuverture")?.value || todayIso(),

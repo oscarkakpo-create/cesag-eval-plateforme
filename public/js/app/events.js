@@ -90,12 +90,12 @@ function bindEvents() {
       window.location.href = "/api/export/excel";
     } else {
       // Clean UTF-8 BOM CSV export fallback in browser-only / cloud mode
-      const header = ["ID", "Statut", "Niveau", "Programme", "Classe", "Code ECUE", "Module", "Intervenant", "Email", "Date Fin", "CMID", "Lien Moodle", "Repondants"];
+      const header = ["ID", "Statut", "Niveau", "Programme", "Classe", "Code ECUE", "Module", "Intervenant", "Date Fin", "CMID", "Lien Moodle", "Repondants"];
       const lines = [header.join(";")].concat(
         state.declarations.map((d) =>
           [
             d.id, d.statut, d.niveau, d.programme, d.classe, d.code_ecue, d.module,
-            d.intervenant, d.email_intervenant, d.date_fin_module, d.cmid, d.lien_moodle, d.nb_repondants ?? "",
+            d.intervenant, d.date_fin_module, d.cmid, d.lien_moodle, d.nb_repondants ?? "",
           ]
             .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
             .join(";")
@@ -131,11 +131,11 @@ function bindEvents() {
   });
 
   function downloadOfficialTemplateCsv() {
-    const headers = ["Filière", "Cohorte_Officielle_Moodle", "Code_ECUE", "Intitulé_Module", "Nom_Intervenant", "Email_Intervenant_Facultatif", "Date_Fin_Module", "Observations"];
+    const headers = ["Filière", "Cohorte_Officielle_Moodle", "Code_ECUE", "Intitulé_Module", "Nom_Intervenant", "Date_Fin_Module", "Observations"];
     const sampleRows = [
-      ["MACG", "Master en Audit et Contrôle de Gestion - JOUR", "MACG 7.1.4", "Droit de la concurrence", "M. Prénom NOM", "intervenant@cesag.edu.sn", "2026-11-20", "Exemple cours acheve"],
-      ["LG", "Licence en Gestion - L1", "LG 1.1.2", "Comptabilité générale", "Mme Aminata SOW", "", "2026-11-22", "Email facultatif"],
-      ["MBA GP", "MBA en Gestion des Projets", "MBAGP 8.2.1", "Gestion de projets agile", "Dr. Mamadou BA", "", "2026-11-25", "Exemple"],
+      ["MACG", "Master en Audit et Contrôle de Gestion - JOUR", "MACG 7.1.4", "Droit de la concurrence", "M. Prénom NOM", "2026-11-20", "Exemple cours acheve"],
+      ["LG", "Licence en Gestion - L1", "LG 1.1.2", "Comptabilité générale", "Mme Aminata SOW", "2026-11-22", "Exemple"],
+      ["MBA GP", "MBA en Gestion des Projets", "MBAGP 8.2.1", "Gestion de projets agile", "Dr. Mamadou BA", "2026-11-25", "Exemple"],
     ];
     const csvContent = "\uFEFF" + [headers.join(";"), ...sampleRows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(";"))].join("\r\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -153,10 +153,10 @@ function bindEvents() {
   async function downloadOfficialTemplateXlsx() {
     if (await loadXlsx()) {
       const data = [
-        ["Filière", "Cohorte_Officielle_Moodle", "Code_ECUE", "Intitulé_Module", "Nom_Intervenant", "Email_Intervenant_Facultatif", "Date_Fin_Module", "Observations"],
-        ["MACG", "Master en Audit et Contrôle de Gestion - JOUR", "MACG 7.1.4", "Droit de la concurrence", "M. Prénom NOM", "intervenant@cesag.edu.sn", "2026-11-20", "Exemple cours achevé"],
-        ["LG", "Licence en Gestion - L1", "LG 1.1.2", "Comptabilité générale", "Mme Aminata SOW", "", "2026-11-22", "Email facultatif"],
-        ["MBA GP", "MBA en Gestion des Projets", "MBAGP 8.2.1", "Gestion de projets agile", "Dr. Mamadou BA", "", "2026-11-25", "Exemple"],
+        ["Filière", "Cohorte_Officielle_Moodle", "Code_ECUE", "Intitulé_Module", "Nom_Intervenant", "Date_Fin_Module", "Observations"],
+        ["MACG", "Master en Audit et Contrôle de Gestion - JOUR", "MACG 7.1.4", "Droit de la concurrence", "M. Prénom NOM", "2026-11-20", "Exemple cours achevé"],
+        ["LG", "Licence en Gestion - L1", "LG 1.1.2", "Comptabilité générale", "Mme Aminata SOW", "2026-11-22", "Exemple"],
+        ["MBA GP", "MBA en Gestion des Projets", "MBAGP 8.2.1", "Gestion de projets agile", "Dr. Mamadou BA", "2026-11-25", "Exemple"],
       ];
       const ws = XLSX.utils.aoa_to_sheet(data);
       const wb = XLSX.utils.book_new();
@@ -283,7 +283,6 @@ function bindEvents() {
       classe: $("editClasse").value.trim(),
       module: $("editModule").value.trim(),
       intervenant: $("editIntervenant").value.trim(),
-      email_intervenant: $("editEmail").value.trim(),
       cmid: $("editCmid").value.trim(),
       date_ouverture: $("editDateOuverture").value,
       date_cloture: $("editDateCloture").value,

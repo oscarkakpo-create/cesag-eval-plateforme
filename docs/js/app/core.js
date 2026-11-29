@@ -27,7 +27,7 @@ const state = {
   activeNiveau: "Licence",
   activeProgrammeId: "",
   activeSemestre: "ALL",
-  selectedEcues: new Map(), // code -> { code, titre, semestre, ue_code, intervenant, email_intervenant, date_fin_module, observations }
+  selectedEcues: new Map(), // code -> { code, titre, semestre, ue_code, intervenant, date_fin_module, observations }
   parsedImportRows: [],
 };
 

@@ -29,7 +29,7 @@ function renderAutomationTab() {
             <span class="ecue-code">${escapeHtml(item.code_ecue || item.id)}</span>
           </div>
           <div class="cell-sub">
-            Intervenant : <strong>${escapeHtml(item.intervenant)}</strong> (${escapeHtml(item.email_intervenant || "email non renseigné")})
+            Intervenant : <strong>${escapeHtml(item.intervenant)}</strong>
             ${item.moodle_course_id ? ` · Cours Moodle #${escapeHtml(item.moodle_course_id)}` : ""}
             ${item.date_fin_module ? ` · Fin : ${escapeHtml(item.date_fin_module)}` : ""}
           </div>
@@ -101,7 +101,7 @@ async function copyAiPrompt() {
   const lines = pending.map((item, idx) => {
     const courseNote = item.moodle_course_id ? ` [Cours Moodle id=${item.moodle_course_id}]` : "";
     const codeNote = item.code_ecue ? ` (${item.code_ecue})` : "";
-    return `${idx + 1}. [${item.id}] Classe : ${item.classe}${courseNote} | Module : ${item.module}${codeNote} | Intervenant : ${item.intervenant} | Email : ${item.email_intervenant || "N/A"}`;
+    return `${idx + 1}. [${item.id}] Classe : ${item.classe}${courseNote} | Module : ${item.module}${codeNote} | Intervenant : ${item.intervenant}`;
   });
   const prompt = [
     "Programme les évaluations des enseignements suivantes sur Moodle CESAG ONLINE (https://formations.cesagonline.com), Catégorie 372 (ÉVALUATION DES ENSEIGNEMENTS 26-27) :",

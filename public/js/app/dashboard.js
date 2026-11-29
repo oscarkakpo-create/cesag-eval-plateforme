@@ -73,7 +73,7 @@ function renderDeclarationsTable() {
       if (fProg && d.programme !== fProg) return false;
       if (fQuery) {
         const blob = normalizeText(
-          `${d.id} ${d.classe} ${d.programme} ${d.code_ecue} ${d.module} ${d.intervenant} ${d.email_intervenant} ${d.cmid}`
+          `${d.id} ${d.classe} ${d.programme} ${d.code_ecue} ${d.module} ${d.intervenant} ${d.cmid}`
         );
         if (!blob.includes(fQuery)) return false;
       }
@@ -129,7 +129,6 @@ function renderDeclarationsTable() {
           </td>
           <td>
             <div class="cell-main">${escapeHtml(d.intervenant)}</div>
-            <div class="cell-sub">${escapeHtml(d.email_intervenant || "—")}</div>
           </td>
           <td>${escapeHtml(d.date_fin_module || d.date_ouverture || "—")}</td>
           <td>
@@ -193,7 +192,6 @@ function openEditModal(id) {
   $("editClasse").value = item.classe || "";
   $("editModule").value = item.module || "";
   $("editIntervenant").value = item.intervenant || "";
-  $("editEmail").value = item.email_intervenant || "";
   $("editCmid").value = item.cmid || "";
   $("editDateOuverture").value = item.date_ouverture || "";
   $("editDateCloture").value = item.date_cloture || "";

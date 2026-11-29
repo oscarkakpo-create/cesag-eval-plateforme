@@ -34,6 +34,7 @@ function onOpen() {
     .addItem("Configurer les e-mails de notification (Outlook / Gmail)", "configureNotifyEmails")
     .addItem("Envoyer un e-mail de test", "sendTestNotification")
     .addItem("Définir le mot de passe coordination", "configureAdminPassword")
+    .addItem("Effacer les e-mails des enseignants déjà enregistrés", "purgeTeacherEmails")
     .addToUi();
 }
 
@@ -83,6 +84,19 @@ function configureAdminPassword() {
   }
   PropertiesService.getScriptProperties().setProperty("ADMIN_PASSWORD_SHA256", sha256Hex(val));
   ui.alert("Mot de passe enregistré. Les sessions déjà ouvertes expireront d'elles-mêmes sous 6 h.");
+}
+
+function purgeTeacherEmails() {
+  const ui = SpreadsheetApp.getUi();
+  const ok = ui.alert("Effacer les e-mails des enseignants",
+    "La colonne email_intervenant sera vidée pour toutes les déclarations (les e-mails des collègues déclarants sont conservés). Continuer ?",
+    ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const sh = getOrInitSheet();
+  const col = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].indexOf("email_intervenant") + 1;
+  const n = sh.getLastRow() - 1;
+  if (col > 0 && n > 0) sh.getRange(2, col, n, 1).clearContent();
+  ui.alert(Math.max(0, n) + " ligne(s) traitée(s).");
 }
 
 function handleLogin(body) {
@@ -162,7 +176,7 @@ function sendDeclarationNotification(items, ss) {
         "<tr>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;"><strong>' + escapeHtml(x.classe) + "</strong></td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.module) + (x.code_ecue ? ' <span style="color:#6B7280;font-size:12px;">(' + escapeHtml(x.code_ecue) + ")</span>" : "") + "</td>" +
-        '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.intervenant) + (x.email_intervenant ? '<br><span style="color:#6B7280;font-size:12px;">' + escapeHtml(x.email_intervenant) + "</span>" : "") + "</td>" +
+        '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.intervenant) + "</td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.date_fin_module || "—") + "</td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.declarant_nom || "—") + "</td>" +
         "</tr>"
@@ -447,7 +461,7 @@ function doPost(e) {
           code_ecue: clean(entry.code_ecue),
           module: clean(entry.module),
           intervenant: clean(entry.intervenant),
-          email_intervenant: clean(entry.email_intervenant),
+          email_intervenant: "", // l'e-mail de l'enseignant n'est plus collecté
           date_fin_module: clean(entry.date_fin_module),
           declarant_nom: clean(entry.declarant_nom),
           declarant_email: clean(entry.declarant_email),
@@ -503,7 +517,6 @@ function doPost(e) {
         const mod = String(r.Modules || r.Module || r.module || "").trim();
         const prof = String(r.Intervenants || r.Intervenant || r.intervenant || "").trim();
         const cls = String(r.Classe || r.classe || "").trim();
-        const email = String(r["Adresse email"] || r.Email || r.email_intervenant || "").trim();
         if (!mod || !prof || !cls) return;
         const key = norm(cls) + "||" + norm(mod);
         if (activeSet[key]) {
@@ -521,7 +534,7 @@ function doPost(e) {
           code_ecue: "",
           module: mod,
           intervenant: prof,
-          email_intervenant: email,
+          email_intervenant: "",
           date_fin_module: "",
           declarant_nom: declarantNom,
           declarant_email: "",

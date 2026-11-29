@@ -40,7 +40,6 @@ EDITABLE_FIELDS = {
     "code_ecue",
     "module",
     "intervenant",
-    "email_intervenant",
     "date_fin_module",
     "declarant_nom",
     "declarant_email",
@@ -271,7 +270,6 @@ def build_excel_bytes(items: list[dict[str, Any]]) -> bytes:
         "Code ECUE",
         "Module",
         "Intervenant",
-        "Email Intervenant",
         "Date Fin Module",
         "Déclarant",
         "CMID",
@@ -311,7 +309,6 @@ def build_excel_bytes(items: list[dict[str, Any]]) -> bytes:
             item.get("code_ecue", ""),
             item.get("module", ""),
             item.get("intervenant", ""),
-            item.get("email_intervenant", ""),
             item.get("date_fin_module", ""),
             item.get("declarant_nom", ""),
             item.get("cmid", ""),
@@ -327,7 +324,7 @@ def build_excel_bytes(items: list[dict[str, Any]]) -> bytes:
             link_cell.hyperlink = lien
             link_cell.font = Font(color="0B4D2E", underline="single")
 
-    widths = [16, 22, 11, 16, 18, 18, 14, 42, 28, 30, 15, 22, 10, 48, 15, 15, 14, 34]
+    widths = [16, 22, 11, 16, 18, 18, 14, 42, 28, 15, 22, 10, 48, 15, 15, 14, 34]
     for idx, w in enumerate(widths, start=1):
         col_letter = openpyxl.utils.get_column_letter(idx)
         ws.column_dimensions[col_letter].width = w
@@ -597,7 +594,7 @@ class CesagEvalHandler(BaseHTTPRequestHandler):
                         "code_ecue": str(entry.get("code_ecue", "")).strip() or matched["code_ecue"],
                         "module": module,
                         "intervenant": intervenant,
-                        "email_intervenant": str(entry.get("email_intervenant", "")).strip(),
+                        "email_intervenant": "",  # e-mail enseignant non collecté
                         "date_fin_module": str(entry.get("date_fin_module", "")).strip(),
                         "declarant_nom": str(entry.get("declarant_nom", "")).strip(),
                         "declarant_email": str(entry.get("declarant_email", "")).strip(),
@@ -666,7 +663,6 @@ class CesagEvalHandler(BaseHTTPRequestHandler):
                 module = str(r.get("Modules") or r.get("Module") or r.get("module") or "").strip()
                 intervenant = str(r.get("Intervenants") or r.get("Intervenant") or r.get("intervenant") or "").strip()
                 classe = str(r.get("Classe") or r.get("classe") or "").strip()
-                email = str(r.get("Adresse email") or r.get("Email") or r.get("email_intervenant") or "").strip()
                 date_fin = str(r.get("Date de fin") or r.get("date_fin_module") or "").strip()
 
                 if not classe or not module or not intervenant:
@@ -693,7 +689,7 @@ class CesagEvalHandler(BaseHTTPRequestHandler):
                         "code_ecue": matched["code_ecue"],
                         "module": module,
                         "intervenant": intervenant,
-                        "email_intervenant": email,
+                        "email_intervenant": "",
                         "date_fin_module": date_fin,
                         "declarant_nom": declarant_nom,
                         "declarant_email": declarant_email,

@@ -1,10 +1,10 @@
-/* CESAG Évaluations 26-27 — Import Excel / CSV du tableau collègue (4 colonnes).
+/* CESAG Évaluations 26-27 — Import Excel / CSV du tableau collègue (Modules | Intervenants | Classe).
    Fichier chargé en script classique : les déclarations de premier niveau sont
    partagées entre les fichiers de js/app/ (ordre de chargement dans index.html). */
 "use strict";
 
 /* ------------------------------------------------------------------ */
-/* Import Excel / CSV Colleague Table (4 columns)                     */
+/* Import Excel / CSV Colleague Table (3 columns)                     */
 /* ------------------------------------------------------------------ */
 function parseDelimitedText(rawText) {
   const lines = rawText
@@ -51,7 +51,6 @@ function parseDelimitedText(rawText) {
   let idxMod = 0;
   let idxInt = 1;
   let idxCls = 2;
-  let idxMail = 3;
   let startRow = 0;
 
   if (hasHeader) {
@@ -59,7 +58,6 @@ function parseDelimitedText(rawText) {
     idxMod = headerNorm.findIndex((h) => h.includes("module") || h.includes("ecue") || h.includes("cours"));
     idxInt = headerNorm.findIndex((h) => h.includes("intervenant") || h.includes("enseignant") || h.includes("prof"));
     idxCls = headerNorm.findIndex((h) => h.includes("classe") || h.includes("filiere") || h.includes("cohorte"));
-    idxMail = headerNorm.findIndex((h) => h.includes("mail") || h.includes("courriel"));
   }
 
   const rows = [];
@@ -68,13 +66,11 @@ function parseDelimitedText(rawText) {
     const mod = (cols[idxMod] || "").trim();
     const prof = (cols[idxInt] || "").trim();
     const cls = (cols[idxCls] || "").trim();
-    const mail = idxMail >= 0 ? (cols[idxMail] || "").trim() : "";
     if (!mod && !prof && !cls) continue;
     rows.push({
       Modules: mod,
       Intervenants: prof,
       Classe: cls,
-      "Adresse email": mail,
     });
   }
   return rows;
@@ -99,7 +95,7 @@ function updateImportPreview(rawText) {
   preview.innerHTML = `
     <table class="data-table">
       <thead>
-        <tr><th>Modules</th><th>Intervenants</th><th>Classe</th><th>Adresse email</th></tr>
+        <tr><th>Modules</th><th>Intervenants</th><th>Classe</th></tr>
       </thead>
       <tbody>
         ${rows
@@ -109,7 +105,6 @@ function updateImportPreview(rawText) {
               <td>${escapeHtml(r.Modules)}</td>
               <td>${escapeHtml(r.Intervenants)}</td>
               <td>${escapeHtml(r.Classe)}</td>
-              <td>${escapeHtml(r["Adresse email"])}</td>
             </tr>`
           )
           .join("")}
@@ -151,7 +146,6 @@ async function confirmImportRows() {
           classe: r.Classe,
           module: r.Modules,
           intervenant: r.Intervenants,
-          email_intervenant: r["Adresse email"] || "",
           declarant_nom,
           source: "import_collegue",
         }));
