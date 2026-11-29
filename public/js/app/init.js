@@ -115,10 +115,12 @@ function initPlanningAuth() {
         } finally {
           if (submitBtn) submitBtn.disabled = false;
         }
-      } else {
-        // Serveur local (127.0.0.1) ou mode navigateur : données uniquement sur ce poste.
+      } else if (state.mode === "local") {
+        // Serveur local (127.0.0.1) : données uniquement sur ce poste.
         try { sessionStorage.setItem("CESAG_PLANNING_AUTH", "true"); } catch (_e) { /* ignore */ }
         ok = true;
+      } else {
+        message = "Connexion impossible : serveur Google Apps Script injoignable. Rechargez la page et réessayez.";
       }
       if (ok) {
         closeAuthModal();

@@ -7,9 +7,9 @@ const sheet={appendRow:r=>rows.push(r),getLastRow:()=>rows.length,getRange:(r,c,
 const ctx={console,
  SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:n=>n==='Declarations'?sheet:{},getId:()=>'x',getUrl:()=>'u',insertSheet:()=>sheet})},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>props[k]=v})},
- CacheService:{getScriptCache:()=>({get:k=>cache[k]??null,put:(k,v)=>cache[k]=v})},
+ CacheService:{getScriptCache:()=>({get:k=>cache[k]??null,put:(k,v)=>cache[k]=v,remove:k=>delete cache[k]})},
  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
- Utilities:{DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,t)=>[...crypto.createHash('sha256').update(t).digest()].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID()},
+ Utilities:{DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,t)=>[...crypto.createHash('sha256').update(t).digest()].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID(),sleep(){}},
  ContentService:{MimeType:{JSON:1},createTextOutput:t=>({setMimeType(){return t}})},
  MailApp:{sendEmail:()=>mails++},Logger:{log(){}}};
 vm.createContext(ctx); vm.runInContext(code,ctx);
@@ -21,10 +21,11 @@ ok(post({action:'login',password:'x'}).status===503,'login refusé si mot de pas
 props.ADMIN_PASSWORD_SHA256=ctx.sha256Hex('MotDePasseFort1');
 ok(post({action:'login',password:'mauvais'}).status===401,'mauvais mot de passe -> 401');
 const tok=post({action:'login',password:'MotDePasseFort1'}).token; ok(!!tok,'bon mot de passe -> jeton');
-let r=post({action:'submit',items:[{classe:'L1',module:'Maths',email_intervenant:'p@x.sn',declarant_email:'d@x.sn',statut:'Realisee',cmid:'999',intervenant:'=HYPERLINK("x")'}]});
+let r=post({action:'submit',items:[{classe:'L1',module:'Maths',email_intervenant:'p@x.sn',declarant_email:'d@x.sn',statut:'Realisee',cmid:'999',date_ouverture:'2026-12-02',date_cloture:'pas une date',intervenant:'=HYPERLINK("x")'}]});
 ok(r.added===1,'soumission publique acceptée');
 ok(r.items[0].statut==='A_programmer'&&r.items[0].cmid==='','champs privilégiés ignorés pour public');
 ok(r.items[0].intervenant.startsWith("'="),'injection de formule neutralisée');
+ok(r.items[0].date_ouverture==='2026-12-02'&&r.items[0].date_cloture==='','dates collègue gardées si AAAA-MM-JJ, sinon ignorées');
 ok(r.items[0].email_intervenant===undefined,'réponse publique sans e-mail');
 const id=r.items[0].id;
 ok(post({action:'delete',id}).status===401,'delete sans jeton -> 401');
@@ -40,5 +41,7 @@ ok(post({action:'update',id,patch:{statut:'Pirate'},token:tok}).updated===1 && g
 ok(post({action:'submit',items:[{classe:'L1',module:'Maths'}]}).status===409,'doublon -> 409');
 ok(post({action:'submit',items:[{classe:'',module:'X'}]}).status===400,'classe vide -> 400');
 ok(post({action:'delete',id,token:tok}).deleted===id,'delete avec jeton');
-for(let i=0;i<11;i++) post({action:'login',password:'bad'+i});
+for(let i=0;i<21;i++) post({action:'login',password:'bad'+i});
 ok(post({action:'login',password:'MotDePasseFort1'}).status===429,'blocage après trop de tentatives');
+vm.runInContext("const __realNow=Date.now; Date.now=()=>__realNow()+11*60000;",ctx);
+ok(!!post({action:'login',password:'MotDePasseFort1'}).token,'blocage levé à la fenêtre suivante (pas de verrouillage indéfini)');

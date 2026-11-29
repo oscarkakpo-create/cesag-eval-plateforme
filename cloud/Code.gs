@@ -62,7 +62,8 @@ const ADMIN_ACTIONS = { update: true, delete: true, importRows: true, importResu
 const TOKEN_TTL_SECONDS = 6 * 60 * 60; // 6 h (maximum CacheService)
 const MAX_ITEMS_PER_SUBMIT = 80;
 const MAX_FIELD_LENGTH = 500;
-const SUBMIT_RATE_PER_MINUTE = 30;
+const SUBMIT_RATE_PER_MINUTE = 120;
+const LOGIN_FAILS_PER_WINDOW = 20; // par tranche fixe de 10 minutes
 
 function sha256Hex(text) {
   const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
@@ -105,14 +106,18 @@ function handleLogin(body) {
   if (!stored) {
     return { error: "Mot de passe coordination non configuré (menu CESAG Évaluations du Google Sheet).", status: 503 };
   }
-  const fails = Number(cache.get("login_fails") || 0);
-  if (fails >= 10) {
-    return { error: "Trop de tentatives. Réessayez dans 10 minutes.", status: 429 };
+  // Fenêtre fixe de 10 min : un blocage ne peut pas être prolongé indéfiniment.
+  const failKey = "login_fails_" + Math.floor(Date.now() / 600000);
+  const fails = Number(cache.get(failKey) || 0);
+  if (fails >= LOGIN_FAILS_PER_WINDOW) {
+    return { error: "Trop de tentatives. Réessayez dans quelques minutes.", status: 429 };
   }
+  Utilities.sleep(400); // ralentit les essais en série
   if (sha256Hex(String(body.password || "").trim()) !== stored) {
-    cache.put("login_fails", String(fails + 1), 600);
+    cache.put(failKey, String(fails + 1), 660);
     return { error: "Mot de passe incorrect.", status: 401 };
   }
+  cache.remove(failKey);
   const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, "");
   cache.put("tok_" + token, "1", TOKEN_TTL_SECONDS);
   return { token: token, expires_in: TOKEN_TTL_SECONDS };
@@ -451,6 +456,8 @@ function doPost(e) {
         const cmid = /^\d+$/.test(String(priv.cmid || "")) ? String(priv.cmid) : "";
         const lien = clean(priv.lien_moodle) || (cmid ? "https://formations.cesagonline.com/mod/feedback/view.php?id=" + cmid : "");
         const statut = ALLOWED_STATUTS[priv.statut] ? priv.statut : "A_programmer";
+        // Les dates souhaitées restent modifiables par les collègues (format AAAA-MM-JJ uniquement).
+        const isoDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "").trim()) ? String(v).trim() : "");
         const rec = {
           id,
           statut,
@@ -468,8 +475,8 @@ function doPost(e) {
           cmid,
           moodle_course_id: clean(priv.moodle_course_id),
           lien_moodle: lien,
-          date_ouverture: clean(priv.date_ouverture),
-          date_cloture: clean(priv.date_cloture),
+          date_ouverture: isoDate(entry.date_ouverture),
+          date_cloture: isoDate(entry.date_cloture),
           nb_repondants: priv.nb_repondants ?? "",
           observations: clean(entry.observations),
           source: clean(entry.source) || "mini_plateforme_cloud",

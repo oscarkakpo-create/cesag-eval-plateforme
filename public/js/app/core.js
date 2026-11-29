@@ -44,6 +44,7 @@ function setAdminToken(tok) {
 }
 function isPlanningUnlocked() {
   if (state.mode === "cloud") return Boolean(adminToken());
+  if (state.mode !== "local") return false;
   try { return sessionStorage.getItem("CESAG_PLANNING_AUTH") === "true"; } catch (_e) { return false; }
 }
 function gasListUrl() {
