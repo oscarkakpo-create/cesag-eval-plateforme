@@ -27,7 +27,7 @@ def main() -> None:
         text = path.read_text(encoding="utf-8", errors="ignore")
         for match in EMAIL_RE.findall(text):
             # Ignore generic form placeholder examples
-            if match in ("prenom.nom@cesag.edu.sn", "intervenant@cesag.edu.sn", "jeanbaptiste.diouf@cesag.edu.sn"):
+            if match in ("prenom.nom@cesag.edu.sn", "intervenant@cesag.edu.sn"):
                 continue
             email_hits.append((str(path.relative_to(ROOT_DIR)), match))
 

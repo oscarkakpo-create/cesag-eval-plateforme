@@ -4,16 +4,20 @@
  * Déploiement :
  * 1. Ouvrir votre Google Sheet maître ("CESAG — Suivi Évaluations des Enseignements 26-27").
  * 2. Extensions > Apps Script, coller ce code dans Code.gs.
- * 3. (Optionnel) Paramètres du projet > Propriétés du script : ajouter ACCESS_CODE si vous souhaitez protéger les écritures.
+ * 3. Recharger le Google Sheet, puis menu « CESAG Évaluations > Définir le mot de passe coordination ».
+ *    Sans ce mot de passe, les actions de coordination (modifier, supprimer, importer) sont refusées.
  * 4. Déployer > Nouveau déploiement > Application Web :
  *    - Exécuter en tant que : Moi
  *    - Qui a accès : Tout le monde
- * 5. Copier l'URL /exec dans public/js/config.js (ou dans l'onglet "Automatisation Moodle & Cloud").
+ * 5. Mise à jour du code : Déployer > Gérer les déploiements > (crayon) > Version : Nouvelle version
+ *    (l'URL /exec reste la même).
+ * 6. Copier l'URL /exec dans public/js/config.js (ou dans l'onglet "Automatisation Moodle & Cloud").
  */
 
 const SHEET_DECL = "Declarations";
 const SHEET_KPI = "Synthese_KPI";
 const DEFAULT_NOTIFY_EMAILS = "oscar.kakpo@cesag.edu.sn, oscarkakpo@gmail.com";
+const ALLOWED_STATUTS = { A_programmer: true, Programmee: true, Realisee: true, Annulee: true };
 const HEADERS = [
   "id", "statut", "niveau", "programme", "semestre", "classe",
   "code_ecue", "module", "intervenant", "email_intervenant",
@@ -29,6 +33,8 @@ function onOpen() {
     .addItem("Vérifier / Initialiser les onglets", "initCesagTabs")
     .addItem("Configurer les e-mails de notification (Outlook / Gmail)", "configureNotifyEmails")
     .addItem("Envoyer un e-mail de test", "sendTestNotification")
+    .addItem("Définir le mot de passe coordination", "configureAdminPassword")
+    .addItem("Effacer les e-mails des enseignants déjà enregistrés", "purgeTeacherEmails")
     .addToUi();
 }
 
@@ -47,6 +53,95 @@ function configureNotifyEmails() {
       ui.alert("Destinataires enregistrés : " + val);
     }
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sécurité : mot de passe coordination & jetons de session            */
+/* ------------------------------------------------------------------ */
+const ADMIN_ACTIONS = { update: true, delete: true, importRows: true, importResults: true };
+const TOKEN_TTL_SECONDS = 6 * 60 * 60; // 6 h (maximum CacheService)
+const MAX_ITEMS_PER_SUBMIT = 80;
+const MAX_FIELD_LENGTH = 500;
+const SUBMIT_RATE_PER_MINUTE = 120;
+const LOGIN_FAILS_PER_WINDOW = 20; // par tranche fixe de 10 minutes
+
+function sha256Hex(text) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ("0" + (b & 0xff).toString(16)).slice(-2); }).join("");
+}
+
+function configureAdminPassword() {
+  const ui = SpreadsheetApp.getUi();
+  const resp = ui.prompt(
+    "Mot de passe coordination",
+    "Choisissez un mot de passe (10 caractères minimum). Il protège le Tableau de bord, l'onglet Automatisation et toutes les modifications / suppressions.",
+    ui.ButtonSet.OK_CANCEL
+  );
+  if (resp.getSelectedButton() !== ui.Button.OK) return;
+  const val = resp.getResponseText().trim();
+  if (val.length < 10) {
+    ui.alert("Mot de passe trop court (10 caractères minimum). Rien n'a été modifié.");
+    return;
+  }
+  PropertiesService.getScriptProperties().setProperty("ADMIN_PASSWORD_SHA256", sha256Hex(val));
+  ui.alert("Mot de passe enregistré. Les sessions déjà ouvertes expireront d'elles-mêmes sous 6 h.");
+}
+
+function purgeTeacherEmails() {
+  const ui = SpreadsheetApp.getUi();
+  const ok = ui.alert("Effacer les e-mails des enseignants",
+    "La colonne email_intervenant sera vidée pour toutes les déclarations (les e-mails des collègues déclarants sont conservés). Continuer ?",
+    ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const sh = getOrInitSheet();
+  const col = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].indexOf("email_intervenant") + 1;
+  const n = sh.getLastRow() - 1;
+  if (col > 0 && n > 0) sh.getRange(2, col, n, 1).clearContent();
+  ui.alert(Math.max(0, n) + " ligne(s) traitée(s).");
+}
+
+function handleLogin(body) {
+  const cache = CacheService.getScriptCache();
+  const stored = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD_SHA256");
+  if (!stored) {
+    return { error: "Mot de passe coordination non configuré (menu CESAG Évaluations du Google Sheet).", status: 503 };
+  }
+  // Fenêtre fixe de 10 min : un blocage ne peut pas être prolongé indéfiniment.
+  const failKey = "login_fails_" + Math.floor(Date.now() / 600000);
+  const fails = Number(cache.get(failKey) || 0);
+  if (fails >= LOGIN_FAILS_PER_WINDOW) {
+    return { error: "Trop de tentatives. Réessayez dans quelques minutes.", status: 429 };
+  }
+  Utilities.sleep(400); // ralentit les essais en série
+  if (sha256Hex(String(body.password || "").trim()) !== stored) {
+    cache.put(failKey, String(fails + 1), 660);
+    return { error: "Mot de passe incorrect.", status: 401 };
+  }
+  cache.remove(failKey);
+  const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, "");
+  cache.put("tok_" + token, "1", TOKEN_TTL_SECONDS);
+  return { token: token, expires_in: TOKEN_TTL_SECONDS };
+}
+
+function isValidToken(token) {
+  if (!token || String(token).length < 40) return false;
+  return CacheService.getScriptCache().get("tok_" + String(token)) === "1";
+}
+
+function submitRateExceeded() {
+  const cache = CacheService.getScriptCache();
+  const key = "rate_" + Math.floor(Date.now() / 60000);
+  const n = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(n), 120);
+  return n > SUBMIT_RATE_PER_MINUTE;
+}
+
+function clean(v) {
+  if (v === null || v === undefined) return "";
+  let s = String(v).trim().slice(0, MAX_FIELD_LENGTH);
+  // Empêche l'injection de formules dans Google Sheets
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
 }
 
 function initCesagTabs() {
@@ -86,7 +181,7 @@ function sendDeclarationNotification(items, ss) {
         "<tr>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;"><strong>' + escapeHtml(x.classe) + "</strong></td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.module) + (x.code_ecue ? ' <span style="color:#6B7280;font-size:12px;">(' + escapeHtml(x.code_ecue) + ")</span>" : "") + "</td>" +
-        '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.intervenant) + (x.email_intervenant ? '<br><span style="color:#6B7280;font-size:12px;">' + escapeHtml(x.email_intervenant) + "</span>" : "") + "</td>" +
+        '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.intervenant) + "</td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.date_fin_module || "—") + "</td>" +
         '<td style="padding:8px 10px;border-bottom:1px solid #E5E7EB;">' + escapeHtml(x.declarant_nom || "—") + "</td>" +
         "</tr>"
@@ -280,12 +375,6 @@ function nextId(existing) {
   return "EVAL-2627-" + String(maxNum + 1).padStart(4, "0");
 }
 
-function checkAccessCode(body) {
-  const requiredCode = PropertiesService.getScriptProperties().getProperty("ACCESS_CODE");
-  if (!requiredCode) return true;
-  return String(body.access_code || "").trim() === String(requiredCode).trim();
-}
-
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || "list";
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -298,15 +387,18 @@ function doGet(e) {
       count: Math.max(0, sh.getLastRow() - 1)
     });
   }
-  // L'e-mail de l'enseignant n'est jamais renvoyé par la lecture publique.
+  // Lecture publique : aucune adresse e-mail. Lecture complète réservée à la coordination (jeton).
+  const isAdmin = isValidToken(e && e.parameter && e.parameter.token);
   const declarations = readAllRows(sh).map(function (r) {
+    if (isAdmin) return r;
     const o = Object.assign({}, r);
     delete o.email_intervenant;
+    delete o.declarant_email;
     return o;
   });
   return jsonResponse({
     declarations,
-    spreadsheet_id: ss.getId()
+    admin: isAdmin
   });
 }
 
@@ -315,17 +407,33 @@ function doPost(e) {
   lock.waitLock(15000);
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    if (!checkAccessCode(body)) {
-      return jsonResponse({ error: "Code d'accès invalide ou requis.", status: 403 });
-    }
-
     const action = body.action || "submit";
+
+    if (action === "login") {
+      return jsonResponse(handleLogin(body));
+    }
+    const isAdmin = isValidToken(body.token);
+    if (ADMIN_ACTIONS[action] && !isAdmin) {
+      return jsonResponse({ error: "Session coordination expirée ou absente. Reconnectez-vous.", status: 401 });
+    }
     const sh = getOrInitSheet();
     const existing = readAllRows(sh);
     const ts = new Date().toISOString();
 
     if (action === "submit") {
-      const items = Array.isArray(body.items) ? body.items : [body];
+      const items = (Array.isArray(body.items) ? body.items : [body]).filter(function (x) { return x && typeof x === "object"; });
+      if (!items.length) return jsonResponse({ error: "Aucun module à enregistrer.", status: 400 });
+      if (items.length > MAX_ITEMS_PER_SUBMIT) {
+        return jsonResponse({ error: "Trop de modules en un seul envoi (max " + MAX_ITEMS_PER_SUBMIT + ").", status: 400 });
+      }
+      if (!isAdmin && submitRateExceeded()) {
+        return jsonResponse({ error: "Trop d'envois en une minute. Réessayez dans un instant.", status: 429 });
+      }
+      for (let i = 0; i < items.length; i++) {
+        if (!clean(items[i].classe) || !clean(items[i].module)) {
+          return jsonResponse({ error: "Chaque module doit avoir une classe et un intitulé.", status: 400 });
+        }
+      }
       const force = Boolean(body.force);
       const activeSet = {};
       existing.forEach((x) => {
@@ -343,30 +451,35 @@ function doPost(e) {
           return;
         }
         const id = nextId(existing.concat(toAppend));
-        const cmid = entry.cmid ? String(entry.cmid) : "";
-        const lien = entry.lien_moodle || (cmid ? "https://formations.cesagonline.com/mod/feedback/view.php?id=" + cmid : "");
+        // Les champs Moodle / statut ne peuvent être fixés que par la coordination.
+        const priv = isAdmin ? entry : {};
+        const cmid = /^\d+$/.test(String(priv.cmid || "")) ? String(priv.cmid) : "";
+        const lien = clean(priv.lien_moodle) || (cmid ? "https://formations.cesagonline.com/mod/feedback/view.php?id=" + cmid : "");
+        const statut = ALLOWED_STATUTS[priv.statut] ? priv.statut : "A_programmer";
+        // Les dates souhaitées restent modifiables par les collègues (format AAAA-MM-JJ uniquement).
+        const isoDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "").trim()) ? String(v).trim() : "");
         const rec = {
           id,
-          statut: entry.statut || "A_programmer",
-          niveau: entry.niveau || "",
-          programme: entry.programme || "",
-          semestre: entry.semestre || "",
-          classe: entry.classe || "",
-          code_ecue: entry.code_ecue || "",
-          module: entry.module || "",
-          intervenant: entry.intervenant || "",
-          email_intervenant: entry.email_intervenant || "",
-          date_fin_module: entry.date_fin_module || "",
-          declarant_nom: entry.declarant_nom || "",
-          declarant_email: entry.declarant_email || "",
+          statut,
+          niveau: clean(entry.niveau),
+          programme: clean(entry.programme),
+          semestre: clean(entry.semestre),
+          classe: clean(entry.classe),
+          code_ecue: clean(entry.code_ecue),
+          module: clean(entry.module),
+          intervenant: clean(entry.intervenant),
+          email_intervenant: "", // l'e-mail de l'enseignant n'est plus collecté
+          date_fin_module: clean(entry.date_fin_module),
+          declarant_nom: clean(entry.declarant_nom),
+          declarant_email: clean(entry.declarant_email),
           cmid,
-          moodle_course_id: entry.moodle_course_id || "",
+          moodle_course_id: clean(priv.moodle_course_id),
           lien_moodle: lien,
-          date_ouverture: entry.date_ouverture || "",
-          date_cloture: entry.date_cloture || "",
-          nb_repondants: entry.nb_repondants ?? "",
-          observations: entry.observations || "",
-          source: entry.source || "mini_plateforme_cloud",
+          date_ouverture: isoDate(entry.date_ouverture),
+          date_cloture: isoDate(entry.date_cloture),
+          nb_repondants: priv.nb_repondants ?? "",
+          observations: clean(entry.observations),
+          source: clean(entry.source) || "mini_plateforme_cloud",
           created_at: ts,
           updated_at: ts
         };
@@ -384,7 +497,13 @@ function doPost(e) {
       const mailResult = sendDeclarationNotification(toAppend, SpreadsheetApp.getActiveSpreadsheet());
       return jsonResponse({
         added: toAppend.length,
-        items: toAppend,
+        items: toAppend.map(function (rec) {
+          if (isAdmin) return rec;
+          const o = Object.assign({}, rec);
+          delete o.email_intervenant;
+          delete o.declarant_email;
+          return o;
+        }),
         notified: mailResult.notified
       });
     }
@@ -405,7 +524,6 @@ function doPost(e) {
         const mod = String(r.Modules || r.Module || r.module || "").trim();
         const prof = String(r.Intervenants || r.Intervenant || r.intervenant || "").trim();
         const cls = String(r.Classe || r.classe || "").trim();
-        const email = String(r["Adresse email"] || r.Email || r.email_intervenant || "").trim();
         if (!mod || !prof || !cls) return;
         const key = norm(cls) + "||" + norm(mod);
         if (activeSet[key]) {
@@ -423,7 +541,7 @@ function doPost(e) {
           code_ecue: "",
           module: mod,
           intervenant: prof,
-          email_intervenant: email,
+          email_intervenant: "",
           date_fin_module: "",
           declarant_nom: declarantNom,
           declarant_email: "",
@@ -463,8 +581,10 @@ function doPost(e) {
         if (values[r][0] === targetId) {
           Object.keys(patch).forEach((k) => {
             const col = hdrs.indexOf(k);
-            if (col !== -1 && k !== "id") {
-              values[r][col] = patch[k] === null ? "" : patch[k];
+            if (col !== -1 && k !== "id" && k !== "created_at") {
+              if (k === "statut" && !ALLOWED_STATUTS[patch[k]]) return;
+              const v = patch[k];
+              values[r][col] = v === null ? "" : (typeof v === "number" ? v : clean(v));
             }
           });
           const cmidCol = hdrs.indexOf("cmid");
