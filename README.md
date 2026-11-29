@@ -10,6 +10,10 @@ Application dédiée à la planification et au suivi-évaluation des enseignemen
   1. **Déclarer des modules terminés** (`Niveau → Programme → Classe → ECUEs` + saisie intervenant/email).
   2. **Tableau de bord & Suivi** (KPI temps réel, filtres, import/export Excel, gestion des CMID et répondants).
   3. **Automatisation Moodle & Cloud** (prompt prêt pour l’IA, export JSON, réimport `resultats_moodle.json`, liaison Google Apps Script).
+- **`public/js/app/`** : le code de l'interface, découpé par rôle et chargé dans cet ordre par `index.html` :
+  `core.js` (état partagé, session coordination, utilitaires) → `storage.js` (API serveur local / Apps Script / navigateur) → `declare.js` (onglet 1) → `quick-declare.js` (déclaration par boîtes de dialogue) → `dashboard.js` (onglet 2) → `import.js` (import tableau collègue) → `automation.js` (onglet 3) → `events.js` (branchement des évènements) → `ambiance.js` (météo, mode Cockpit) → `init.js` (aide, connexion, démarrage).
+  Ce sont des scripts classiques : leurs déclarations de premier niveau sont partagées, donc **pas deux fois le même nom** d'un fichier à l'autre. SheetJS n'est téléchargé qu'au premier import/export Excel.
+- **`tests/test_code_gs.js`** : tests de sécurité de `Code.gs` (`node tests/test_code_gs.js`), lancés automatiquement par GitHub Actions (`.github/workflows/checks.yml`) avec la vérification que `docs/` est synchronisé.
 - **`cloud/Code.gs`** : Bridge Google Apps Script prêt à coller sur votre Google Sheet maître.
 - **`scripts/program_moodle_evaluations.py`** : Script Python pour préparer et exécuter l’ouverture sur Moodle (`--dry-run` par défaut).
 - **`scripts/sync_gh_pages.py`** : Synchronise `public/` vers `docs/` (avec `.nojekyll`) et vérifie qu’aucune adresse e-mail réelle ne figure dans le bundle public.

@@ -1,0 +1,435 @@
+/* CESAG Évaluations 26-27 — Déclaration rapide par boîtes de dialogue.
+   Fichier chargé en script classique : les déclarations de premier niveau sont
+   partagées entre les fichiers de js/app/ (ordre de chargement dans index.html). */
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Déclaration rapide par boîtes de dialogue :                          */
+/* Terminé ? Oui/Non → Nom du prof → Êtes-vous sûr ? → Envoyé           */
+/* ------------------------------------------------------------------ */
+// Symboles façon Apple (traits arrondis, cercle + glyphe)
+const SVG_OPEN = '<svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const SYM = {
+  check: `${SVG_OPEN}<circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.3"/></svg>`,
+  checkFill: `${SVG_OPEN}<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="m8.2 12.4 2.6 2.6 5-5.3" stroke="#fff" stroke-width="2.2"/></svg>`,
+  question: `${SVG_OPEN}<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.9" r="1" fill="currentColor" stroke="none"/></svg>`,
+  person: `${SVG_OPEN}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="2.8"/><path d="M7 17.6a5.8 5.8 0 0 1 10 0"/></svg>`,
+  alert: `${SVG_OPEN}<circle cx="12" cy="12" r="9"/><path d="M12 7.6v5.4"/><circle cx="12" cy="16.4" r="1" fill="currentColor" stroke="none"/></svg>`,
+  xmark: `${SVG_OPEN}<circle cx="12" cy="12" r="9"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>`,
+  yes: `${SVG_OPEN}<path d="m5.5 12.5 4.2 4.2 8.8-9.4" stroke-width="2.2"/></svg>`,
+  no: `${SVG_OPEN}<path d="m7 7 10 10M17 7 7 17" stroke-width="2.2"/></svg>`,
+  send: `${SVG_OPEN}<path d="M21 3 10.5 13.5"/><path d="m21 3-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  lock: `${SVG_OPEN}<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>`,
+  bell: `${SVG_OPEN}<path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 15 6 9.5"/><path d="M10.2 19.5a2 2 0 0 0 3.6 0"/></svg>`,
+};
+const NOTIF_TARGET = "le Chargé de la Planification et du Suivi Évaluation";
+
+function ensureQuickModal() {
+  let modal = $("quickDeclareModal");
+  if (modal) return modal;
+  modal = document.createElement("div");
+  modal.id = "quickDeclareModal";
+  modal.className = "qd-backdrop hidden";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "qdTitle");
+  modal.innerHTML = `<div class="qd-card"><div class="qd-icon" id="qdIcon"></div><p class="qd-kicker" id="qdKicker"></p><h3 id="qdTitle"></h3><div id="qdBody"></div><div class="qd-actions" id="qdActions"></div></div>`;
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal && !modal.dataset.busy) closeQuickModal();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !modal.classList.contains("hidden") && !modal.dataset.busy) closeQuickModal();
+  });
+  document.body.appendChild(modal);
+  return modal;
+}
+
+function closeQuickModal() {
+  const modal = $("quickDeclareModal");
+  if (modal) {
+    modal.classList.add("hidden");
+    delete modal.dataset.busy;
+  }
+}
+
+function showQuickStep({ icon, tone, kicker, title, body, actions }) {
+  const modal = ensureQuickModal();
+  const iconBox = $("qdIcon");
+  iconBox.className = `qd-icon qd-${tone || "green"}`;
+  iconBox.innerHTML = icon || "";
+  iconBox.hidden = !icon;
+  $("qdKicker").textContent = kicker || "";
+  $("qdTitle").textContent = title || "";
+  $("qdBody").innerHTML = body || "";
+  const box = $("qdActions");
+  box.innerHTML = "";
+  (actions || []).forEach((a) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `btn ${a.primary ? "btn-primary" : "btn-outline"}`;
+    b.innerHTML = `${a.sym ? SYM[a.sym] : ""}<span>${escapeHtml(a.label)}</span>`;
+    b.addEventListener("click", a.onClick);
+    box.appendChild(b);
+  });
+  modal.classList.remove("hidden");
+  const focusEl = modal.querySelector("input") || box.querySelector(".btn-primary") || box.querySelector("button");
+  setTimeout(() => focusEl && focusEl.focus(), 50);
+}
+
+function openQuickDeclare(prog, ecue) {
+  const classe = $("classeInput").value.trim();
+  if (!classe) {
+    showQuickStep({
+      icon: SYM.alert, tone: "amber",
+      kicker: ecue.titre,
+      title: "Choisissez d'abord votre cohorte",
+      body: `<p class="qd-text">Sélectionnez la cohorte (classe) au-dessus de la liste des modules, puis recliquez sur le module.</p>`,
+      actions: [{ label: "OK", primary: true, onClick: () => { closeQuickModal(); $("classeInput").focus(); } }],
+    });
+    return;
+  }
+  const existing = findExistingDeclarationForClass(classe, ecue.titre);
+  showQuickStep({
+    icon: SYM.question, tone: "blue",
+    kicker: classe,
+    title: `${ecue.titre} : ce cours est-il terminé ?`,
+    body: existing
+      ? `<p class="qd-warn">Déjà déclaré pour cette cohorte (${escapeHtml(STATUT_LABELS[existing.statut] || existing.statut)}).</p>`
+      : "",
+    actions: [
+      { label: "Non", sym: "no", onClick: closeQuickModal },
+      { label: "Oui", sym: "yes", primary: true, onClick: () => askProf(prog, ecue, classe, "") },
+    ],
+  });
+}
+
+function askProf(prog, ecue, classe, current) {
+  showQuickStep({
+    icon: SYM.person, tone: "green",
+    kicker: ecue.titre,
+    title: "Nom du prof",
+    body: `<input id="qdProf" class="input" type="text" list="intervenantsDatalist" placeholder="Ex : M. Diouf" value="${escapeHtml(current)}" autocomplete="off" aria-label="Nom du prof">`,
+    actions: [
+      { label: "Annuler", onClick: closeQuickModal },
+      {
+        label: "Valider",
+        sym: "yes",
+        primary: true,
+        onClick: () => {
+          const inp = $("qdProf");
+          const prof = (inp.value || "").trim();
+          if (!prof) {
+            inp.classList.add("qd-invalid");
+            inp.focus();
+            return;
+          }
+          confirmQuick(prog, ecue, classe, prof);
+        },
+      },
+    ],
+  });
+  $("qdProf").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      $("qdActions").querySelector(".btn-primary").click();
+    }
+  });
+}
+
+function confirmQuick(prog, ecue, classe, prof, force = false) {
+  showQuickStep({
+    icon: SYM.alert, tone: "amber",
+    kicker: "Confirmation",
+    title: "Êtes-vous sûr ?",
+    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br>${escapeHtml(classe)} · Prof : ${escapeHtml(prof)}</p>
+      <p class="qd-notice">${SYM.bell}<span>En confirmant, ${NOTIF_TARGET} reçoit immédiatement une notification.</span></p>`,
+    actions: [
+      { label: "Non", sym: "no", onClick: () => askProf(prog, ecue, classe, prof) },
+      { label: "Oui, envoyer", sym: "send", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, force) },
+    ],
+  });
+}
+
+async function sendQuick(prog, ecue, classe, prof, force) {
+  showQuickStep({ kicker: ecue.titre, title: "Envoi en cours…", body: `<div class="qd-spinner" aria-hidden="true"></div>`, actions: [] });
+  const modal = ensureQuickModal();
+  modal.dataset.busy = "1";
+  let profile = {};
+  try {
+    profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}");
+  } catch (_e) {
+    profile = {};
+  }
+  const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
+  const declarant_email = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
+  const lecturer = getKnownLecturers().find((l) => normalizeText(l.nom) === normalizeText(prof));
+  const dateOuv = $("defaultDateOuverture")?.value || todayIso();
+  const item = {
+    niveau: prog.niveau,
+    programme: prog.code,
+    semestre: ecue.semestre,
+    classe,
+    code_ecue: ecue.code,
+    module: ecue.titre,
+    intervenant: prof,
+    email_intervenant: (lecturer && lecturer.email) || "",
+    date_ouverture: dateOuv,
+    date_cloture: $("defaultDateCloture")?.value || "",
+    date_fin_module: dateOuv,
+    declarant_nom,
+    declarant_email,
+    observations: "",
+    source: "formulaire_collegue",
+  };
+  try {
+    await apiCreateDeclarations([item], force);
+    delete modal.dataset.busy;
+    triggerFlightTakeoff();
+    renderAll();
+    showQuickStep({
+      icon: SYM.checkFill, tone: "green qd-pop",
+      kicker: "C'est parti",
+      title: "C'est envoyé",
+      body: `<p class="qd-text">L'évaluation de <strong>${escapeHtml(ecue.titre)}</strong> va être programmée sur Moodle.</p>
+      <p class="qd-notice is-sent">${SYM.bell}<span>Notification envoyée au Chargé de la Planification et du Suivi Évaluation.</span></p>`,
+      actions: [{ label: "OK", primary: true, onClick: closeQuickModal }],
+    });
+  } catch (err) {
+    delete modal.dataset.busy;
+    if (err.status === 409) {
+      showQuickStep({
+        icon: SYM.alert, tone: "amber",
+        kicker: ecue.titre,
+        title: "Déjà déclaré pour cette cohorte",
+        body: `<p class="qd-text">Voulez-vous l'envoyer quand même ?</p>`,
+        actions: [
+          { label: "Non", sym: "no", onClick: closeQuickModal },
+          { label: "Oui", sym: "yes", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, true) },
+        ],
+      });
+    } else {
+      showQuickStep({
+        icon: SYM.xmark, tone: "red",
+        kicker: ecue.titre,
+        title: "L'envoi n'a pas abouti",
+        body: `<p class="qd-text">${escapeHtml(err.message || "Erreur réseau")}. Réessayez dans un instant.</p>`,
+        actions: [
+          { label: "Fermer", onClick: closeQuickModal },
+          { label: "Réessayer", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, force) },
+        ],
+      });
+    }
+  }
+}
+
+function addSelectedEcue(prog, ecue) {
+  const key = `${prog.id}::${ecue.code}`;
+  if (state.selectedEcues.has(key)) return;
+  const dateOuv = $("defaultDateOuverture")?.value || todayIso();
+  const dateClot = $("defaultDateCloture")?.value || "";
+  state.selectedEcues.set(key, {
+    key,
+    niveau: prog.niveau,
+    programme: prog.code,
+    semestre: ecue.semestre,
+    code_ecue: ecue.code,
+    module: ecue.titre,
+    intervenant: "",
+    email_intervenant: "",
+    date_ouverture: dateOuv,
+    date_cloture: dateClot,
+    date_fin_module: dateOuv,
+    observations: "",
+  });
+}
+
+function getKnownLecturers() {
+  const map = new Map();
+  (state.catalog.intervenants_connus || []).forEach((x) => {
+    if (x.nom) map.set(normalizeText(x.nom), { nom: x.nom, email: x.email || "" });
+  });
+  state.declarations.forEach((d) => {
+    if (d.intervenant) {
+      const k = normalizeText(d.intervenant);
+      if (!map.has(k) || (d.email_intervenant && !map.get(k).email)) {
+        map.set(k, { nom: d.intervenant, email: d.email_intervenant || "" });
+      }
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
+function renderDatalists() {
+  const lecturers = getKnownLecturers();
+  $("intervenantsDatalist").innerHTML = lecturers
+    .map((l) => `<option value="${escapeHtml(l.nom)}">${l.email ? escapeHtml(l.email) : ""}</option>`)
+    .join("");
+
+  const classes = new Set(state.catalog.classes_connues || []);
+  state.declarations.forEach((d) => {
+    if (d.classe) classes.add(d.classe);
+  });
+  $("classesDatalist").innerHTML = Array.from(classes)
+    .sort((a, b) => a.localeCompare(b, "fr"))
+    .map((c) => `<option value="${escapeHtml(c)}">`)
+    .join("");
+}
+
+function renderSelectedModules() {
+  const container = $("selectedModulesContainer");
+  const items = Array.from(state.selectedEcues.values());
+  const count = items.length;
+  const currentClasse = $("classeInput").value.trim();
+
+  $("selectedCountBadge").textContent = String(count);
+  const isCockpit = document.body.classList.contains("mode-cockpit");
+  $("btnSubmitDeclarations").textContent = isCockpit ? `🛫 Autorisation de décollage · Transmettre signal (${count} module${count > 1 ? "s" : ""})` : `🚀 Envoyer le signal pour programmation (${count} module${count > 1 ? "s" : ""})`;
+  $("btnSubmitDeclarations").disabled = count === 0;
+
+  if (!count) {
+    $("duplicateWarningBanner").classList.add("hidden");
+    container.innerHTML = `
+      <div class="empty-selection">
+        <div class="empty-icon">☑</div>
+        <p><strong>Aucun module sélectionné</strong></p>
+        <p class="muted-small">Cochez un ou plusieurs ECUEs à gauche pour renseigner les intervenants et les envoyer à la programmation.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const dupNames = [];
+  const lecturers = getKnownLecturers();
+  const lecturerEmailLookup = new Map(lecturers.map((l) => [normalizeText(l.nom), l.email]));
+
+  container.innerHTML = items
+    .map((item) => {
+      const existing = findExistingDeclarationForClass(currentClasse, item.module);
+      if (existing) dupNames.push(`${item.module} (${STATUT_LABELS[existing.statut] || existing.statut})`);
+      return `
+        <div class="selected-module-card ${existing ? "is-duplicate" : ""}" data-card-key="${escapeHtml(item.key)}">
+          <div class="selected-card-head">
+            <div>
+              <span class="ecue-code">${escapeHtml(item.code_ecue)}</span>
+              <span class="selected-card-title">${escapeHtml(item.module)}</span>
+              ${existing ? `<div class="cell-sub" style="color:#B45309;">Déjà enregistré pour ${escapeHtml(currentClasse)} : ${escapeHtml(STATUT_LABELS[existing.statut] || existing.statut)}</div>` : ""}
+            </div>
+            <button class="btn btn-xs btn-danger-soft" type="button" data-remove-key="${escapeHtml(item.key)}">Retirer</button>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Intervenant <span class="muted-small">(ex : M. Diouf)</span></label>
+              <input class="input input-sm" type="text" list="intervenantsDatalist" data-field="intervenant" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.intervenant)}" placeholder="Nom de l'enseignant (ou laisser vide)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email intervenant <span class="muted-small">(facultatif)</span></label>
+              <input class="input input-sm" type="email" data-field="email_intervenant" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.email_intervenant)}" placeholder="Optionnel">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Date début programmation (ouverture)</label>
+              <input class="input input-sm" type="date" data-field="date_ouverture" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.date_ouverture || todayIso())}">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Date de clôture <span class="muted-small">(facultatif)</span></label>
+              <input class="input input-sm" type="date" data-field="date_cloture" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.date_cloture || '')}">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:6px;margin-bottom:0;">
+            <label class="form-label">Note / Observation <span class="muted-small">(facultatif)</span></label>
+            <input class="input input-sm" type="text" data-field="observations" data-key="${escapeHtml(item.key)}" value="${escapeHtml(item.observations)}" placeholder="Ex : cours achevé, évaluation demandée">
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const warnBanner = $("duplicateWarningBanner");
+  if (dupNames.length) {
+    warnBanner.classList.remove("hidden");
+    warnBanner.innerHTML = `<strong>Attention :</strong> ${dupNames.length} module(s) déjà présent(s) pour la classe <strong>${escapeHtml(currentClasse)}</strong> (${escapeHtml(dupNames.join(", "))}). Cochez « Autoriser si déjà présent » pour confirmer un nouvel envoi.`;
+  } else {
+    warnBanner.classList.add("hidden");
+  }
+
+  container.querySelectorAll("[data-remove-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedEcues.delete(btn.dataset.removeKey);
+      renderEcueChecklist();
+      renderSelectedModules();
+    });
+  });
+
+  container.querySelectorAll("input[data-field]").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const entry = state.selectedEcues.get(inp.dataset.key);
+      if (!entry) return;
+      const field = inp.dataset.field;
+      entry[field] = inp.value;
+      if (field === "intervenant") {
+        const autoEmail = lecturerEmailLookup.get(normalizeText(inp.value));
+        if (autoEmail && !entry.email_intervenant) {
+          entry.email_intervenant = autoEmail;
+          const emailInput = container.querySelector(
+            `input[data-field="email_intervenant"][data-key="${CSS.escape(inp.dataset.key)}"]`
+          );
+          if (emailInput) emailInput.value = autoEmail;
+        }
+      }
+    });
+  });
+}
+
+async function handleSubmitDeclarations() {
+  const classe = $("classeInput").value.trim();
+  if (!classe) {
+    showToast("Veuillez préciser la classe / cohorte.", "error");
+    $("classeInput").focus();
+    return;
+  }
+  const items = Array.from(state.selectedEcues.values());
+  if (!items.length) return;
+
+  const declarant_nom = $("declarantNom").value.trim() || "Responsable de programme";
+  const declarant_email = $("declarantEmail").value.trim();
+  localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ declarant_nom, declarant_email }));
+
+  const payloadItems = items.map((x) => ({
+    niveau: x.niveau,
+    programme: x.programme,
+    semestre: x.semestre,
+    classe,
+    code_ecue: x.code_ecue,
+    module: x.module,
+    intervenant: x.intervenant.trim() || "Enseignant à préciser",
+    email_intervenant: x.email_intervenant.trim(),
+    date_ouverture: x.date_ouverture || $("defaultDateOuverture")?.value || todayIso(),
+    date_cloture: x.date_cloture || $("defaultDateCloture")?.value || "",
+    date_fin_module: x.date_ouverture || $("defaultDateOuverture")?.value || todayIso(),
+    declarant_nom,
+    declarant_email,
+    observations: x.observations.trim(),
+    source: "formulaire_collegue",
+  }));
+
+  const force = $("forceDuplicateCheck").checked;
+  try {
+    const res = await apiCreateDeclarations(payloadItems, force);
+    triggerFlightTakeoff();
+    const isCockpit = document.body.classList.contains("mode-cockpit");
+    const msg = isCockpit
+      ? `🛫 Vol autorisé 5/5 : ${res.added || payloadItems.length} module(s) transmis à la Tour de Contrôle Oscar Kakpo !`
+      : `${res.added || payloadItems.length} module(s) enregistré(s) dans « À programmer » !`;
+    showToast(msg);
+    state.selectedEcues.clear();
+    $("forceDuplicateCheck").checked = false;
+    renderAll();
+  } catch (err) {
+    if (err.status === 409) {
+      showToast("Doublon détecté pour cette classe. Cochez la case ou retirez le module déjà programmé.", "warn");
+    } else {
+      showToast(err.message || "Erreur lors de l'enregistrement", "error");
+    }
+  }
+}

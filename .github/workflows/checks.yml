@@ -1,0 +1,27 @@
+name: Vérifications
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntaxe JavaScript
+        run: for f in public/js/*.js public/js/app/*.js; do node --check "$f"; done
+      - name: Tests de sécurité Apps Script
+        run: node tests/test_code_gs.js
+      - name: docs/ synchronisé avec public/ et sans e-mail réel
+        run: |
+          python scripts/sync_gh_pages.py
+          git diff --exit-code -- docs || (echo "::error::docs/ n'est pas à jour : lancez python scripts/sync_gh_pages.py" && exit 1)
+      - name: Aucun mot de passe en clair dans le site
+        run: "! grep -rniE 'PLANNING_PASSWORDS|cesag2026' public docs"
