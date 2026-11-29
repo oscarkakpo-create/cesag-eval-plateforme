@@ -33,6 +33,25 @@ Application dédiée à la planification et au suivi-évaluation des enseignemen
 6. (Une fois) menu **CESAG Évaluations → Effacer les e-mails des enseignants déjà enregistrés** : la plateforme ne collecte plus l'e-mail de l'enseignant ; seul l'e-mail du collègue déclarant est gardé pour lui envoyer sa copie.
 7. Renseigner `GAS_WEB_APP_URL` dans [`public/js/config.js`](public/js/config.js), puis relancer `python scripts\sync_gh_pages.py`.
 
+## Programmer les évaluations sur Moodle
+
+Le site ne touche jamais Moodle : il prépare la liste des modules « À programmer ». La programmation se fait **depuis votre ordinateur**, au choix :
+
+### Façon 1 — le script (recommandé)
+Dans le dossier `moodle/`, double-cliquer dans l'ordre :
+
+| Fichier | Quand | Ce qu'il fait |
+|---|---|---|
+| `0_installer.bat` | une seule fois | installe les outils (Python requis) |
+| `1_connexion_moodle.bat` | une fois (puis si la session expire) | ouvre Moodle, vous vous connectez, la connexion est mémorisée dans `moodle_session.json` (fichier personnel, jamais publié) |
+| `2_simulation.bat` | avant chaque programmation | affiche les modules, cours et dates prévus **sans rien modifier** |
+| `3_programmer_sur_moodle.bat` | pour programmer | pour chaque module : Feedback renommé, carte verte CESAG, dates d'ouverture (00:00) et de clôture (23:55, 14 jours par défaut), visible aux étudiants ; puis propose d'envoyer les résultats au Google Sheet (mot de passe coordination demandé, non enregistré) |
+
+La liste est lue directement dans le Google Sheet. Équivalent en ligne de commande : `python scripts/program_moodle_evaluations.py [--connexion | --execute]`.
+
+### Façon 2 — un assistant IA qui pilote votre navigateur
+Onglet **Automatisation** du site → **Copier le prompt IA** → le coller dans l'assistant (ex. Claude dans Chrome) avec Moodle ouvert. Il fait les mêmes manipulations à la main et rend un `resultats_moodle.json` à réimporter dans l'onglet Automatisation. Vérifier son travail sur Moodle.
+
 ## Publication sur GitHub Pages
 
 ```powershell

@@ -98,21 +98,37 @@ async function downloadPendingBatch() {
 async function copyAiPrompt() {
   const pending = state.declarations.filter((d) => d.statut === "A_programmer");
   if (!pending.length) return;
+  const today = todayIso();
+  const plusDays = (iso, n) => {
+    const d = new Date(`${iso}T12:00:00`);
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
   const lines = pending.map((item, idx) => {
-    const courseNote = item.moodle_course_id ? ` [Cours Moodle id=${item.moodle_course_id}]` : "";
-    const codeNote = item.code_ecue ? ` (${item.code_ecue})` : "";
-    return `${idx + 1}. [${item.id}] Classe : ${item.classe}${courseNote} | Module : ${item.module}${codeNote} | Intervenant : ${item.intervenant}`;
+    const ouv = item.date_ouverture && String(item.date_ouverture).slice(0, 10) > today ? String(item.date_ouverture).slice(0, 10) : today;
+    const clo = item.date_cloture && String(item.date_cloture).slice(0, 10) > ouv ? String(item.date_cloture).slice(0, 10) : plusDays(ouv, 14);
+    const course = item.moodle_course_id ? `cours id=${item.moodle_course_id}` : "cours à trouver d'après la classe";
+    const code = item.code_ecue ? ` (${item.code_ecue})` : "";
+    return `${idx + 1}. [${item.id}] Classe : ${item.classe} (${course}) | Module : ${item.module}${code} | Enseignant : ${item.intervenant} | Ouverture : ${ouv} 00:00 | Clôture : ${clo} 23:55`;
   });
   const prompt = [
-    "Programme les évaluations des enseignements suivantes sur Moodle CESAG ONLINE (https://formations.cesagonline.com), Catégorie 372 (ÉVALUATION DES ENSEIGNEMENTS 26-27) :",
+    "Tu es connecté à Moodle CESAG ONLINE (https://formations.cesagonline.com) avec mon compte. Programme les évaluations des enseignements suivantes dans la catégorie 372 (ÉVALUATION DES ENSEIGNEMENTS 26-27) :",
     "",
     ...lines,
     "",
-    "Protocole CESAG à appliquer pour chaque module :",
-    "1. Ouvrir le cours cible en catégorie 372 (/course/view.php?id={course_id}&section=1) et localiser le Feedback masqué correspondant à l'intitulé ECUE (ou le premier emplacement masqué 'MODULE X' si le cours n'est pas encore renommé).",
-    "2. Dans /course/modedit.php?update={cmid}&return=0 : mettre #id_name = intitulé du module, injecter la carte HTML officielle CESAG (#0B5D3B, bordure or #B7862A, encart 'Confidentialité des réponses', nom du module et de l'enseignant) dans #id_introeditoreditable et #id_intro.",
-    "3. Passer #id_visible = '1' (Afficher aux étudiants) et valider avec #id_submitbutton2, tout en gardant les autres modules non demandés strictement masqués (visible = 0).",
-    "4. Générer resultats_moodle.json avec {id, cmid, lien_moodle, moodle_course_id, statut: \"Programmee\", date_ouverture} pour réimport dans la mini-plateforme.",
+    "Pour CHAQUE module, dans l'ordre :",
+    "1. Ouvre le cours de la classe (catégorie 372, section 1). Trouve l'activité Feedback qui porte déjà l'intitulé du module ; sinon prends le premier Feedback masqué nommé « MODULE X » (le plus petit numéro) encore libre.",
+    "2. Ouvre « Paramètres » de ce Feedback (page /course/modedit.php?update={cmid}) :",
+    "   - Nom : l'intitulé exact du module.",
+    "   - Description : la carte verte officielle CESAG (en-tête vert #0B4D2E « Évaluation de l'enseignement », texte « Chers étudiants, … évaluation du module : <module> (Enseignant : <enseignant>) », encart à bordure or #C9962A « Confidentialité des réponses »). Reprends la carte d'un Feedback déjà programmé si besoin.",
+    "   - Disponibilité : coche « Autoriser les réponses à partir du » = date d'ouverture 00:00, et « Autoriser les réponses jusqu'au » = date de clôture 23:55.",
+    "   - Visibilité : « Afficher aux étudiants ».",
+    "3. Clique « Enregistrer et revenir au cours ». Ne modifie AUCUN autre Feedback : ceux qui ne sont pas dans la liste restent masqués.",
+    "4. Si un cours ou un emplacement est introuvable, passe au module suivant et signale-le à la fin.",
+    "",
+    "À la fin, donne-moi un fichier resultats_moodle.json (liste JSON) avec, pour chaque module programmé :",
+    '{"id": "EVAL-2627-…", "cmid": "…", "moodle_course_id": …, "lien_moodle": "https://formations.cesagonline.com/mod/feedback/view.php?id=…", "statut": "Programmee", "date_ouverture": "AAAA-MM-JJ", "date_cloture": "AAAA-MM-JJ"}',
+    "Je l'importerai dans l'onglet Automatisation de la plateforme.",
   ].join("\n");
 
   try {
