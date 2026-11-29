@@ -29,6 +29,37 @@
     parsedImportRows: [],
   };
 
+  /* Session coordination : jeton délivré par Apps Script (jamais de mot de passe dans ce fichier). */
+  const ADMIN_TOKEN_KEY = "CESAG_ADMIN_TOKEN";
+  function adminToken() {
+    try { return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ""; } catch (_e) { return ""; }
+  }
+  function setAdminToken(tok) {
+    try {
+      if (tok) sessionStorage.setItem(ADMIN_TOKEN_KEY, tok);
+      else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    } catch (_e) { /* stockage indisponible */ }
+  }
+  function isPlanningUnlocked() {
+    if (state.mode === "cloud") return Boolean(adminToken());
+    try { return sessionStorage.getItem("CESAG_PLANNING_AUTH") === "true"; } catch (_e) { return false; }
+  }
+  function gasListUrl() {
+    const sep = state.gasUrl.includes("?") ? "&" : "?";
+    const tok = adminToken();
+    return `${state.gasUrl}${sep}action=list${tok ? `&token=${encodeURIComponent(tok)}` : ""}`;
+  }
+  function withToken(payload) {
+    const tok = adminToken();
+    return tok ? Object.assign({ token: tok }, payload) : payload;
+  }
+  function checkGasAuth(data) {
+    if (data && data.status === 401) {
+      setAdminToken("");
+      showToast("Session coordination expirée : reconnectez-vous.", "warn");
+    }
+  }
+
   const $ = (id) => document.getElementById(id);
   // Lecture seule pour les widgets d'affichage (tableau des départs)
   window.CESAG_STATE = state;
@@ -154,7 +185,7 @@
   async function detectBackend() {
     if (state.gasUrl) {
       try {
-        const res = await fetch(`${state.gasUrl}${state.gasUrl.includes("?") ? "&" : "?"}action=list`);
+        const res = await fetch(gasListUrl());
         if (res.ok) {
           const data = await res.json();
           state.mode = "cloud";
@@ -200,7 +231,7 @@
         state.stats = payload.stats || computeStats(state.declarations);
       }
     } else if (state.mode === "cloud") {
-      const res = await fetch(`${state.gasUrl}${state.gasUrl.includes("?") ? "&" : "?"}action=list`);
+      const res = await fetch(gasListUrl());
       const payload = await res.json();
       state.declarations = applyClosingRule(payload.declarations || []);
       state.stats = computeStats(state.declarations);
@@ -248,9 +279,10 @@
       const res = await fetch(state.gasUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "submit", items, force }),
+        body: JSON.stringify(withToken({ action: "submit", items, force })),
       });
       const data = await res.json();
+      checkGasAuth(data);
       if (data.error) {
         const err = new Error(data.message || data.error);
         err.status = data.status || 409;
@@ -324,9 +356,10 @@
       const res = await fetch(state.gasUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "update", id, patch }),
+        body: JSON.stringify(withToken({ action: "update", id, patch })),
       });
       const data = await res.json();
+      checkGasAuth(data);
       if (data.error) throw new Error(data.error);
       await loadFromServer();
       return data;
@@ -352,11 +385,14 @@
     }
 
     if (state.mode === "cloud") {
-      await fetch(state.gasUrl, {
+      const res = await fetch(state.gasUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "delete", id }),
+        body: JSON.stringify(withToken({ action: "delete", id })),
       });
+      const data = await res.json();
+      checkGasAuth(data);
+      if (data.error) throw new Error(data.error);
       await loadFromServer();
       return;
     }
@@ -1442,9 +1478,10 @@
         const res = await fetch(state.gasUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "importRows", rows: state.parsedImportRows, declarant_nom }),
+          body: JSON.stringify(withToken({ action: "importRows", rows: state.parsedImportRows, declarant_nom })),
         });
         const data = await res.json();
+        checkGasAuth(data);
         if (data.error) throw new Error(data.error);
         await loadFromServer();
         showToast(`Import Cloud terminé : ${data.added} ajouté(s), ${data.skipped_duplicates || 0} doublon(s) ignoré(s).`);
@@ -1616,9 +1653,10 @@
         const res = await fetch(state.gasUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "importResults", results }),
+          body: JSON.stringify(withToken({ action: "importResults", results })),
         });
         const data = await res.json();
+        checkGasAuth(data);
         if (data.error) throw new Error(data.error);
         await loadFromServer();
         showToast(`${data.updated} évaluation(s) mise(s) à jour dans Google Sheets !`);
@@ -1657,7 +1695,7 @@
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const targetTab = tab.dataset.tab;
-        if ((targetTab === "dashboard" || targetTab === "automation") && sessionStorage.getItem("CESAG_PLANNING_AUTH") !== "true") {
+        if ((targetTab === "dashboard" || targetTab === "automation") && !isPlanningUnlocked()) {
           openAuthModal(targetTab);
           return;
         }
@@ -2129,7 +2167,6 @@
 
   // Password Protection for Dashboard & Automation Tabs
   let pendingRestrictedTab = null;
-  const PLANNING_PASSWORDS = ["cesag2026", "cesag2627", "cesag", "oscar2026", "cesag dakar", "admin"];
 
   function openAuthModal(targetTab) {
     pendingRestrictedTab = targetTab || "dashboard";
@@ -2171,13 +2208,43 @@
     }
 
     if (form) {
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const val = (input.value || "").trim().toLowerCase();
-        if (PLANNING_PASSWORDS.includes(val)) {
-          sessionStorage.setItem("CESAG_PLANNING_AUTH", "true");
+        const val = (input.value || "").trim();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        let ok = false;
+        let message = "Mot de passe incorrect.";
+        if (state.mode === "cloud") {
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const res = await fetch(state.gasUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "login", password: val }),
+            });
+            const data = await res.json();
+            if (data.token) {
+              setAdminToken(data.token);
+              ok = true;
+            } else if (data.error) {
+              message = data.error;
+            }
+          } catch (_err) {
+            message = "Serveur Google Apps Script injoignable. Réessayez.";
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        } else {
+          // Serveur local (127.0.0.1) ou mode navigateur : données uniquement sur ce poste.
+          try { sessionStorage.setItem("CESAG_PLANNING_AUTH", "true"); } catch (_e) { /* ignore */ }
+          ok = true;
+        }
+        if (ok) {
           closeAuthModal();
-          showToast("🔓 Accès coordination déverrouillé. Bienvenue M. Kakpo !");
+          showToast("🔓 Accès coordination déverrouillé.");
+          if (state.mode === "cloud") {
+            try { await loadFromServer(); renderAll(); } catch (_err) { /* affichage précédent conservé */ }
+          }
           const target = pendingRestrictedTab || "dashboard";
           const tabBtn = document.querySelector(`.nav-tab[data-tab="${target}"]`);
           if (tabBtn) {
@@ -2187,7 +2254,10 @@
             $(`tab-${target}`).classList.add("active");
           }
         } else {
-          if (err) err.style.display = "block";
+          if (err) {
+            err.textContent = message;
+            err.style.display = "block";
+          }
           if (input) {
             input.focus();
             input.select();

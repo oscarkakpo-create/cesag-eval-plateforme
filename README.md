@@ -24,7 +24,9 @@ Application dédiée à la planification et au suivi-évaluation des enseignemen
 1. Ouvrir le Google Sheet maître → **Extensions → Apps Script**.
 2. Coller le contenu de [`cloud/Code.gs`](cloud/Code.gs) dans `Code.gs` et enregistrer.
 3. Cliquer sur **Déployer → Nouveau déploiement → Application Web** (`Exécuter en tant que : Moi`, `Accès : Tout le monde`), copier l’URL `/exec`.
-4. Renseigner `GAS_WEB_APP_URL` dans [`public/js/config.js`](public/js/config.js), puis relancer `python scripts\sync_gh_pages.py`.
+4. Recharger le Google Sheet, puis menu **CESAG Évaluations → Définir le mot de passe coordination** (10 caractères minimum). Ce mot de passe, vérifié côté Apps Script, protège le Tableau de bord, l'onglet Automatisation et toutes les modifications, suppressions et imports. Sans lui, ces actions sont refusées.
+5. Après chaque modification de `Code.gs` : **Déployer → Gérer les déploiements → ✏️ → Version : Nouvelle version** (l'URL `/exec` reste identique).
+6. Renseigner `GAS_WEB_APP_URL` dans [`public/js/config.js`](public/js/config.js), puis relancer `python scripts\sync_gh_pages.py`.
 
 ## Publication sur GitHub Pages
 
