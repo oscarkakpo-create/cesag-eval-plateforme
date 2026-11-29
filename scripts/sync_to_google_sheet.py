@@ -1,7 +1,7 @@
 import json
 import requests
 
-GAS_URL = "https://script.google.com/macros/s/AKfycby1yAOXqwF9fQCuy13cTzi06L-rD6zJIcW3f9BpXdbJGM3xnQxcuyb6PWPMRv1Pu2OPpA/exec"
+GAS_URL = "https://script.google.com/macros/s/AKfycbyXNJYsyIlBzRnOuyUevCZJ_cBbCtkItFUda70byc_XKedfjRAsKDVbQLjvCHdo_dzstQ/exec"
 
 with open(r"C:\Users\Digi Face\.gemini\antigravity\scratch\cesag-eval-plateforme\data\declarations.json", "r", encoding="utf-8") as f:
     items = json.load(f)
