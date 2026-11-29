@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
-"""Prepare and execute Moodle Category 372 evaluation scheduling from pending declarations.
+"""Programmation des évaluations des enseignements sur Moodle CESAG (catégorie 372).
 
-By default runs in --dry-run mode (read-only simulation).
-When called with --execute --session <storage_state.json>, uses Playwright with the
-exact official CESAG card template (CARD_TEMPLATE) and modedit.php workflow used
-on the 35 realized evaluations.
+Utilisation (depuis le dossier du projet) :
+
+  1. Une seule fois, se connecter à Moodle (la connexion est mémorisée) :
+       python scripts/program_moodle_evaluations.py --connexion
+
+  2. Voir ce qui sera fait, sans rien modifier sur Moodle (simulation) :
+       python scripts/program_moodle_evaluations.py
+
+  3. Programmer pour de vrai :
+       python scripts/program_moodle_evaluations.py --execute
+
+Par défaut la liste des modules « À programmer » est lue directement dans le Google Sheet
+(via l'Apps Script de public/js/config.js). Après --execute, le script propose d'envoyer
+les résultats au Google Sheet (mot de passe coordination demandé, jamais enregistré).
+
+Pour chaque module : Feedback renommé, carte verte CESAG, dates d'ouverture et de
+clôture réglées dans Moodle, puis rendu visible aux étudiants.
 """
 
 from __future__ import annotations
@@ -15,7 +28,9 @@ import datetime
 import html
 import json
 import re
+import getpass
 import unicodedata
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +42,72 @@ MOODLE_CATEGORY_ID = 372
 # Durée par défaut d'un feedback quand aucune date de clôture n'est demandée.
 # Passé cette date, l'évaluation s'affiche « Clôturé » sur la plateforme.
 DUREE_FEEDBACK_JOURS = 14
+DEFAULT_SESSION = ROOT_DIR / "moodle_session.json"  # ignoré par git (.gitignore)
+CONFIG_JS = ROOT_DIR / "public" / "js" / "config.js"
+
+
+def gas_url() -> str:
+    """URL /exec de l'Apps Script, lue dans public/js/config.js."""
+    m = re.search(r'GAS_WEB_APP_URL:\s*"([^"]+)"', CONFIG_JS.read_text(encoding="utf-8"))
+    if not m:
+        raise RuntimeError("GAS_WEB_APP_URL introuvable dans public/js/config.js")
+    return m.group(1)
+
+
+def gas_get(params: str) -> dict[str, Any]:
+    with urllib.request.urlopen(f"{gas_url()}?{params}", timeout=60) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def gas_post(payload: dict[str, Any]) -> dict[str, Any]:
+    req = urllib.request.Request(
+        gas_url(),
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "text/plain;charset=utf-8"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def iso_or_empty(value: Any) -> str:
+    v = str(value or "").strip()[:10]
+    return v if re.match(r"^\d{4}-\d{2}-\d{2}$", v) else ""
+
+
+def plan_dates(item: dict[str, Any]) -> tuple[str, str]:
+    """Ouverture = date demandée (jamais dans le passé), clôture = demandée ou +14 jours."""
+    today = datetime.date.today()
+    ouv = iso_or_empty(item.get("date_ouverture"))
+    ouv_d = max(datetime.date.fromisoformat(ouv), today) if ouv else today
+    clo = iso_or_empty(item.get("date_cloture"))
+    clo_d = datetime.date.fromisoformat(clo) if clo else ouv_d + datetime.timedelta(days=DUREE_FEEDBACK_JOURS)
+    if clo_d <= ouv_d:
+        clo_d = ouv_d + datetime.timedelta(days=DUREE_FEEDBACK_JOURS)
+    return ouv_d.isoformat(), clo_d.isoformat()
+
+
+async def login_moodle(session_file: Path) -> None:
+    """Ouvre un vrai navigateur sur Moodle ; on s'y connecte, la session est enregistrée."""
+    from playwright.async_api import async_playwright
+
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=False)
+        ctx = await browser.new_context()
+        page = await ctx.new_page()
+        await page.goto(f"{MOODLE_BASE_URL}/login/index.php")
+        print("Connectez-vous à Moodle dans la fenêtre qui vient de s'ouvrir.")
+        print("Le script continue tout seul dès que la connexion est faite (5 minutes maximum).")
+        for _ in range(300):
+            await page.wait_for_timeout(1000)
+            if "login/index.php" not in page.url and await page.locator(".usermenu, #user-menu-toggle, .userbutton").count():
+                break
+        else:
+            await browser.close()
+            raise RuntimeError("Connexion Moodle non détectée après 5 minutes.")
+        await ctx.storage_state(path=str(session_file))
+        await browser.close()
+    print(f"Connexion Moodle enregistrée dans {session_file.name} (ne pas partager ce fichier).")
 
 
 def normalize_text(value: str) -> str:
@@ -79,6 +160,12 @@ def load_pending_items(input_path: Path) -> list[dict[str, Any]]:
     return [x for x in items if x.get("statut") == "A_programmer"]
 
 
+def load_pending_from_cloud() -> list[dict[str, Any]]:
+    data = gas_get("action=list")
+    items = data.get("declarations", [])
+    return [x for x in items if x.get("statut") == "A_programmer"]
+
+
 def resolve_course_id(item: dict[str, Any], catalog: dict[str, Any]) -> int | None:
     if item.get("moodle_course_id"):
         return int(item["moodle_course_id"])
@@ -95,15 +182,14 @@ def resolve_course_id(item: dict[str, Any], catalog: dict[str, Any]) -> int | No
 
 
 async def execute_playwright(
-    planned: list[dict[str, Any]], session_file: Path, output_path: Path, sync_local: bool
-) -> None:
+    planned: list[dict[str, Any]], session_file: Path, output_path: Path, sync_local: bool, voir: bool = False
+) -> list[dict[str, Any]]:
     from playwright.async_api import async_playwright
 
     results: list[dict[str, Any]] = []
-    today = datetime.date.today().isoformat()
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(headless=not voir)
         ctx = await browser.new_context(storage_state=str(session_file))
         page = await ctx.new_page()
 
@@ -124,7 +210,7 @@ async def execute_playwright(
                 )
                 if "login/index.php" in page.url:
                     await browser.close()
-                    raise RuntimeError("Session Moodle expirée : veuillez vous reconnecter.")
+                    raise RuntimeError("Session Moodle expirée : relancez avec --connexion.")
 
                 course_cache[cid] = await page.evaluate(
                     """() => Array.from(document.querySelectorAll('.activity')).map(a => {
@@ -178,8 +264,9 @@ async def execute_playwright(
                 await browser.close()
                 raise RuntimeError("Session Moodle expirée pendant l'édition.")
 
-            await page.evaluate(
-                """({ moduleName, introHtml }) => {
+            ouv, clo = item["date_ouverture"], item["date_cloture"]
+            dates_ok = await page.evaluate(
+                """({ moduleName, introHtml, ouv, clo }) => {
                     const nameField = document.querySelector('#id_name');
                     if (nameField) nameField.value = moduleName;
                     const introEditable = document.querySelector('#id_introeditoreditable');
@@ -188,9 +275,32 @@ async def execute_playwright(
                     if (introTextarea) introTextarea.value = introHtml;
                     const vis = document.querySelector('#id_visible');
                     if (vis) vis.value = '1';
+                    // Disponibilité du Feedback : « Autoriser les réponses à partir du / jusqu'au »
+                    const setDate = (prefix, iso, hour, minute) => {
+                        const en = document.querySelector('#id_' + prefix + '_enabled');
+                        if (!en) return false;
+                        if (!en.checked) en.click();
+                        const [y, m, d] = iso.split('-').map(Number);
+                        const vals = { day: d, month: m, year: y, hour: hour, minute: minute };
+                        let ok = true;
+                        Object.keys(vals).forEach((k) => {
+                            const sel = document.querySelector('#id_' + prefix + '_' + k);
+                            if (!sel) { ok = false; return; }
+                            sel.disabled = false;
+                            sel.value = String(vals[k]);
+                            if (sel.value !== String(vals[k])) ok = false;
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                        });
+                        return ok;
+                    };
+                    const a = setDate('timeopen', ouv, 0, 0);
+                    const b = setDate('timeclose', clo, 23, 55);
+                    return a && b;
                 }""",
-                {"moduleName": item["module"], "introHtml": item["carton_vert_html"]},
+                {"moduleName": item["module"], "introHtml": item["carton_vert_html"], "ouv": ouv, "clo": clo},
             )
+            if not dates_ok:
+                print(f"[ATTENTION] {item['id']}: champs de dates introuvables, dates à régler à la main sur Moodle")
             await page.click("#id_submitbutton2")
             await page.wait_for_load_state("networkidle")
 
@@ -202,13 +312,12 @@ async def execute_playwright(
                 "moodle_course_id": cid,
                 "lien_moodle": f"{MOODLE_BASE_URL}/mod/feedback/view.php?id={cmid}",
                 "statut": "Programmee",
-                "date_ouverture": today,
-                "date_cloture": (str(item.get("date_cloture") or "")[:10]
-                                 or (datetime.date.today() + datetime.timedelta(days=DUREE_FEEDBACK_JOURS)).isoformat()),
-                "observations": f"Configuré & rendu visible sur Moodle ({item['intervenant']})",
+                "date_ouverture": ouv,
+                "date_cloture": clo,
+                "observations": "Programmé sur Moodle" + ("" if dates_ok else " (dates à régler à la main)"),
             }
             results.append(result)
-            print(f"[OK] {item['id']} | {item['classe']} | CMID {cmid} -> '{item['module']}' ({item['intervenant']})")
+            print(f"[OK] {item['id']} | {item['classe']} | CMID {cmid} -> '{item['module']}' du {ouv} au {clo}")
 
         await browser.close()
 
@@ -236,6 +345,26 @@ async def execute_playwright(
         with open(DEFAULT_DECLARATIONS, "w", encoding="utf-8") as f:
             json.dump(decls, f, ensure_ascii=False, indent=2)
         print(f"Base locale {DEFAULT_DECLARATIONS} synchronisée ({len(results)} mise(s) à jour).")
+    return results
+
+
+def send_results_to_cloud(results: list[dict[str, Any]]) -> None:
+    if not results:
+        return
+    rep = input(f"Envoyer les {len(results)} résultat(s) au Google Sheet maintenant ? (o/n) ").strip().lower()
+    if rep not in ("o", "oui", "y", "yes"):
+        print("Non envoyé : importez le fichier de résultats dans l'onglet Automatisation du site.")
+        return
+    pwd = getpass.getpass("Mot de passe coordination (non affiché, non enregistré) : ")
+    login = gas_post({"action": "login", "password": pwd})
+    if not login.get("token"):
+        print(f"Connexion refusée : {login.get('error')}. Importez le fichier de résultats depuis le site.")
+        return
+    res = gas_post({"action": "importResults", "results": results, "token": login["token"]})
+    if res.get("error"):
+        print(f"Erreur Google Sheet : {res['error']}")
+    else:
+        print(f"Google Sheet mis à jour : {res.get('updated', 0)} évaluation(s) passée(s) en « Feedback ouvert ».")
 
 
 def main() -> None:
@@ -243,10 +372,20 @@ def main() -> None:
         description="Automatisation Moodle CESAG Catégorie 372 (Dry-run par défaut)."
     )
     parser.add_argument(
+        "--connexion",
+        action="store_true",
+        help="Ouvrir Moodle pour s'y connecter une fois ; la connexion est mémorisée.",
+    )
+    parser.add_argument(
         "--input",
         type=Path,
-        default=DEFAULT_DECLARATIONS,
-        help="Chemin vers lot_a_programmer.json ou data/declarations.json",
+        default=None,
+        help="Fichier lot_a_programmer.json ou data/declarations.json (par défaut : Google Sheet).",
+    )
+    parser.add_argument(
+        "--voir",
+        action="store_true",
+        help="Afficher le navigateur pendant la programmation.",
     )
     parser.add_argument(
         "--dry-run",
@@ -261,7 +400,8 @@ def main() -> None:
     parser.add_argument(
         "--session",
         type=Path,
-        help="Fichier JSON Playwright storage_state de session Moodle.",
+        default=DEFAULT_SESSION,
+        help="Fichier de connexion Moodle (créé par --connexion).",
     )
     parser.add_argument(
         "--output",
@@ -276,13 +416,22 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.connexion:
+        asyncio.run(login_moodle(args.session))
+        return
+
     catalog = {}
     if DEFAULT_CATALOG.exists():
         with open(DEFAULT_CATALOG, "r", encoding="utf-8") as f:
             catalog = json.load(f)
 
-    pending = load_pending_items(args.input)
-    print(f"Modules 'A_programmer' trouvés : {len(pending)}")
+    if args.input:
+        pending = load_pending_items(args.input)
+        source = str(args.input)
+    else:
+        pending = load_pending_from_cloud()
+        source = "Google Sheet"
+    print(f"Modules « À programmer » trouvés ({source}) : {len(pending)}")
 
     if not pending:
         print("Aucun module en attente de programmation.")
@@ -296,8 +445,11 @@ def main() -> None:
             item.get("intervenant", ""),
             item.get("classe", ""),
         )
+        ouv, clo = plan_dates(item)
         planned.append(
             {
+                "date_ouverture": ouv,
+                "date_cloture": clo,
                 "id": item.get("id"),
                 "classe": item.get("classe"),
                 "module": item.get("module"),
@@ -316,17 +468,20 @@ def main() -> None:
                 else "Cours Moodle à associer"
             )
             print(
-                f"  - [{p['id']}] {p['classe']} | {p['module']} | {p['intervenant']} -> {course_url}"
+                f"  - [{p['id']}] {p['classe']} | {p['module']} | {p['intervenant']}"
+                f" | du {p['date_ouverture']} au {p['date_cloture']} -> {course_url}"
             )
-        print("Ajoutez --execute --session <storage_state.json> pour exécuter sur Moodle.")
+        print("Rien n'a été modifié. Pour programmer pour de vrai : ajoutez --execute")
         return
 
-    if not args.session or not args.session.exists():
-        raise FileNotFoundError(
-            "Le mode --execute nécessite --session <fichier_storage_state.json>."
+    if not args.session.exists():
+        raise SystemExit(
+            "Pas encore connecté à Moodle : lancez d'abord  python scripts/program_moodle_evaluations.py --connexion"
         )
 
-    asyncio.run(execute_playwright(planned, args.session, args.output, args.sync_local))
+    results = asyncio.run(execute_playwright(planned, args.session, args.output, args.sync_local, args.voir))
+    if not args.input:
+        send_results_to_cloud(results)
 
 
 if __name__ == "__main__":
