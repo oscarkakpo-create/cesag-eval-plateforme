@@ -163,6 +163,19 @@ async function sendQuick(prog, ecue, classe, prof, force) {
   const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
   const declarant_email = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
   const dateOuv = $("defaultDateOuverture")?.value || todayIso();
+
+  let moodle_course_id = "";
+  if (prog && prog.classes_suggerees && prog.moodle_course_ids) {
+    const clsNorm = normalizeText(classe);
+    const idx = prog.classes_suggerees.findIndex((c) => normalizeText(c) === clsNorm);
+    if (idx >= 0 && prog.moodle_course_ids[idx]) {
+      moodle_course_id = String(prog.moodle_course_ids[idx]);
+    }
+  }
+  if (!moodle_course_id && prog?.default_moodle_course_id) {
+    moodle_course_id = String(prog.default_moodle_course_id);
+  }
+
   const item = {
     niveau: prog.niveau,
     programme: prog.code,
@@ -176,6 +189,7 @@ async function sendQuick(prog, ecue, classe, prof, force) {
     date_fin_module: dateOuv,
     declarant_nom,
     declarant_email,
+    moodle_course_id,
     observations: "",
     source: "formulaire_collegue",
   };

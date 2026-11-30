@@ -169,15 +169,30 @@ def load_pending_from_cloud() -> list[dict[str, Any]]:
 def resolve_course_id(item: dict[str, Any], catalog: dict[str, Any]) -> int | None:
     if item.get("moodle_course_id"):
         return int(item["moodle_course_id"])
-    cls_compact = normalize_text(item.get("classe", "")).replace(" ", "")
-    for mc in sorted(
-        catalog.get("moodle_courses", []),
-        key=lambda x: len(x.get("classe", "")),
-        reverse=True,
-    ):
-        mc_compact = normalize_text(mc.get("classe", "")).replace(" ", "")
-        if mc_compact and (cls_compact == mc_compact or cls_compact.startswith(mc_compact)):
+    classe_str = item.get("classe", "")
+    cls_norm = normalize_text(classe_str)
+    cls_compact = cls_norm.replace(" ", "")
+    moodle_courses = catalog.get("moodle_courses", [])
+
+    # 1. Exact match on fullname or classe
+    for mc in moodle_courses:
+        fn_norm = normalize_text(mc.get("fullname", ""))
+        cl_norm = normalize_text(mc.get("classe", ""))
+        if cls_norm and (cls_norm == fn_norm or cls_norm == cl_norm):
             return int(mc["course_id"])
+        if cls_compact and (cls_compact == fn_norm.replace(" ", "") or cls_compact == cl_norm.replace(" ", "")):
+            return int(mc["course_id"])
+
+    # 2. Match prefix or substring, sorted by longest fullname / classe first
+    # (Descending order ensures e.g. 'Master ... M2' matches M2 before 'Master ...')
+    for mc in sorted(moodle_courses, key=lambda x: max(len(x.get("fullname", "")), len(x.get("classe", ""))), reverse=True):
+        fn_compact = normalize_text(mc.get("fullname", "")).replace(" ", "")
+        cl_compact = normalize_text(mc.get("classe", "")).replace(" ", "")
+        if cl_compact and (cls_compact.startswith(cl_compact) or cl_compact.startswith(cls_compact)):
+            return int(mc["course_id"])
+        if fn_compact and (cls_compact.startswith(fn_compact) or fn_compact.startswith(cls_compact)):
+            return int(mc["course_id"])
+
     return None
 
 

@@ -343,20 +343,44 @@ def parse_plaquettes(pilot_classes: list[str]) -> dict[str, Any]:
                 niveau, sheet_name, annees, pilot_classes
             )
 
-            total_ecues += len(ecues)
-            programs.append(
-                {
-                    "id": slugify_id(niveau, sheet_name),
-                    "code": sheet_name,
-                    "titre": full_title,
-                    "niveau": niveau,
-                    "annees": annees,
-                    "semestres": semestres,
-                    "classes_suggerees": classes_suggerees,
-                    "ecue_count": len(ecues),
-                    "ecues": ecues,
-                }
-            )
+            if sheet_name == "LSMD":
+                # Align LSMD with LG 1/2/3, LCCA 1/2/3, MIAGE 1/2/3 by creating dedicated level programs
+                for annee_code, annee_label, course_id, sems, short_code in [
+                    ("L1", "LSMD 1 – LICENCE 1 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION", 1671, ["SEMESTRE 1", "SEMESTRE 2"], "LSMD 1"),
+                    ("L2", "LSMD 2 – LICENCE 2 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION", 1676, ["SEMESTRE 3", "SEMESTRE 4"], "LSMD 2"),
+                    ("L3", "LSMD 3 – LICENCE 3 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION (SPÉCIALE)", 1681, ["SEMESTRE 5", "SEMESTRE 6"], "LSMD 3"),
+                ]:
+                    sub_ecues = [e for e in ecues if e["annee"] == annee_code]
+                    total_ecues += len(sub_ecues)
+                    fname = next((c["fullname"] for c in MOODLE_COURSES_372 if c["course_id"] == course_id), short_code)
+                    programs.append(
+                        {
+                            "id": f"licence-lsmd-{annee_code.lower()}",
+                            "code": short_code,
+                            "titre": annee_label,
+                            "niveau": niveau,
+                            "annees": [annee_code],
+                            "semestres": sems,
+                            "classes_suggerees": [fname],
+                            "ecue_count": len(sub_ecues),
+                            "ecues": sub_ecues,
+                        }
+                    )
+            else:
+                total_ecues += len(ecues)
+                programs.append(
+                    {
+                        "id": slugify_id(niveau, sheet_name),
+                        "code": sheet_name,
+                        "titre": full_title,
+                        "niveau": niveau,
+                        "annees": annees,
+                        "semestres": semestres,
+                        "classes_suggerees": classes_suggerees,
+                        "ecue_count": len(ecues),
+                        "ecues": ecues,
+                    }
+                )
 
     return {
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),

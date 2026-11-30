@@ -39,6 +39,12 @@ PROGRAM_TO_COURSES = {
     "licence-lg-pme-pmi": [1677], # LG3
     "licence-lgss": [1677], # LG3
     "licence-lsmd": [1671, 1676, 1681], # LSMD L1, L2, 3e année spéciale
+    "licence-lsmd-l1": [1671], # Licence en Sciences du Management et de la Décision - L1
+    "licence-lsmd-l2": [1676], # Licence en Sciences du Management et de la Décision - L2
+    "licence-lsmd-l3": [1681], # Licence en Sciences du Management et de la Décision 3e année spéciale
+    "licence-lsmd-1": [1671],
+    "licence-lsmd-2": [1676],
+    "licence-lsmd-3": [1681],
     "licence-miage-l1": [1669], # MIAGE L1
     "licence-miage-l2": [1674], # MIAGE L2
     "licence-miage-l3": [1674], # MIAGE
@@ -55,9 +61,9 @@ PROGRAM_TO_COURSES = {
     "master-mgp": [1687, 1710], # JOUR (1687) & SOIR (1710)
     "master-mms": [1689], # MMS
     "master-mgrh": [1688], # MGRH
-    "master-msmd-finance": [1690, 1695], # MSMD & M2
-    "master-msmd-actuariat": [1690, 1695],
-    "master-msmd-eco-appliquee": [1690, 1695],
+    "master-msmd-finance": [1690, 1695], # MSMD (1690) & M2 (1695)
+    "master-msmd-actuariat": [1690, 1695], # MSMD (1690) & M2 (1695)
+    "master-msmd-eco-appliquee": [1690], # MSMD (1690, M1 uniquement - pas de M2 dans la maquette)
     "master-mdgl": [1691], # Gouvernance / projets
     "master-mbf": [1696], # Banque et Finance
     "master-descogef": [1704, 1705, 1706], # DESCOGEF 1, 2, 2e année spéciale

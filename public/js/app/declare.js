@@ -153,10 +153,36 @@ function renderClasseSuggestions(prefillIfEmpty = false) {
     btn.addEventListener("click", () => {
       $("classeInput").value = btn.dataset.suggestClasse;
       renderClasseSuggestions(false);
+      renderSemestrePills();
       renderEcueChecklist();
       renderSelectedModules();
     });
   });
+}
+
+function getActiveAnneeForClasse(prog, classe) {
+  if (!prog || !classe) return null;
+  const clsNorm = normalizeText(classe);
+  if (
+    clsNorm.includes(" m2") ||
+    clsNorm.includes(" 2e annee") ||
+    clsNorm.includes(" 2eme annee")
+  ) {
+    return "M2";
+  }
+  if (
+    clsNorm.includes(" m1") ||
+    clsNorm.includes(" 1ere annee") ||
+    (prog.niveau === "Master" && prog.annees?.includes("M1") && !clsNorm.includes("m2"))
+  ) {
+    if (prog.annees?.length > 1 && prog.annees.includes("M1") && prog.annees.includes("M2")) {
+      return "M1";
+    }
+  }
+  if (clsNorm.includes(" l1") || clsNorm.includes(" 1ere annee")) return "L1";
+  if (clsNorm.includes(" l2") || clsNorm.includes(" 2eme annee")) return "L2";
+  if (clsNorm.includes(" l3") || clsNorm.includes(" 3e annee") || clsNorm.includes("speciale")) return "L3";
+  return null;
 }
 
 function renderSemestrePills() {
@@ -166,12 +192,22 @@ function renderSemestrePills() {
     container.innerHTML = "";
     return;
   }
-  const sems = prog.semestres || [];
+  const currentClasse = $("classeInput")?.value?.trim() || "";
+  const activeAnnee = getActiveAnneeForClasse(prog, currentClasse);
+  let sems = prog.semestres || [];
+  if (activeAnnee) {
+    const anneeSems = (prog.ecues || [])
+      .filter((e) => e.annee === activeAnnee)
+      .map((e) => e.semestre);
+    const uniqueAnneeSems = [...new Set(anneeSems)];
+    if (uniqueAnneeSems.length) sems = uniqueAnneeSems;
+  }
+
   if (state.activeSemestre !== "ALL" && !sems.includes(state.activeSemestre)) {
     state.activeSemestre = "ALL";
   }
 
-  const pills = [{ key: "ALL", label: "Tous" }, ...sems.map((s) => ({ key: s, label: s }))];
+  const pills = [{ key: "ALL", label: activeAnnee ? `Tous (${activeAnnee})` : "Tous" }, ...sems.map((s) => ({ key: s, label: s }))];
   container.innerHTML = pills
     .map((item) => {
       const active = state.activeSemestre === item.key ? "active" : "";
@@ -192,7 +228,11 @@ function getFilteredEcues() {
   const prog = getSelectedProgram();
   if (!prog) return [];
   const q = normalizeText($("moduleSearchInput").value);
+  const currentClasse = $("classeInput")?.value?.trim() || "";
+  const activeAnnee = getActiveAnneeForClasse(prog, currentClasse);
+
   return (prog.ecues || []).filter((e) => {
+    if (activeAnnee && e.annee && e.annee !== activeAnnee) return false;
     if (state.activeSemestre !== "ALL" && e.semestre !== state.activeSemestre) return false;
     if (!q) return true;
     return (
