@@ -483,7 +483,13 @@ def main() -> None:
         return
 
     planned = []
+    seen_keys: set[str] = set()
     for item in pending:
+        dedup_key = f"{normalize_text(item.get('classe', ''))}||{normalize_text(item.get('module', ''))}"
+        if dedup_key in seen_keys:
+            print(f"[DOUBLON IGNORÉ] {item.get('id')} : {item.get('classe')} | {item.get('module')} déjà dans ce lot")
+            continue
+        seen_keys.add(dedup_key)
         cid = resolve_course_id(item, catalog)
         banner = build_carton_vert_html(
             item.get("module", ""),

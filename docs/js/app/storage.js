@@ -116,11 +116,25 @@ async function apiCreateDeclarations(items, force = false) {
   }
 
   if (state.mode === "cloud") {
-    const res = await fetch(state.gasUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(withToken({ action: "submit", items, force })),
-    });
+    let res;
+    try {
+      res = await fetch(state.gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(withToken({ action: "submit", items, force })),
+      });
+    } catch (netErr) {
+      // « Failed to fetch » : Google enregistre souvent la ligne mais la réponse se perd
+      // (réseau lent, notification e-mail). On relit la Google Sheet avant de crier à l'échec.
+      await new Promise((r) => setTimeout(r, 2500));
+      try {
+        await loadFromServer();
+        const key = (x) => `${normalizeText(x.classe)}||${normalizeText(x.module)}`;
+        const saved = new Set(state.declarations.filter((d) => d.statut !== "Annulee").map(key));
+        if (items.every((it) => saved.has(key(it)))) return { ok: true, recovered: true };
+      } catch (_e) { /* relecture impossible */ }
+      throw netErr;
+    }
     const data = await res.json();
     checkGasAuth(data);
     if (data.error) {
