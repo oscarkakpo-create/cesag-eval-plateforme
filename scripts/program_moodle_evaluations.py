@@ -169,12 +169,26 @@ def load_pending_from_cloud() -> list[dict[str, Any]]:
 def resolve_course_id(item: dict[str, Any], catalog: dict[str, Any]) -> int | None:
     if item.get("moodle_course_id"):
         return int(item["moodle_course_id"])
-    classe_str = item.get("classe", "")
+
+    classe_str = item.get("classe", "") or item.get("programme", "")
     cls_norm = normalize_text(classe_str)
     cls_compact = cls_norm.replace(" ", "")
+
+    # 1. Look up in catalog programs
+    for p in catalog.get("programs", []):
+        p_code = p.get("code", "")
+        p_titre = p.get("titre", "")
+        if p.get("moodle_course_id") and (
+            p_code == classe_str
+            or normalize_text(p_code) == cls_norm
+            or normalize_text(p_titre) == cls_norm
+            or (cls_compact and p_code.replace(" ", "").lower() == cls_compact)
+        ):
+            return int(p["moodle_course_id"])
+
     moodle_courses = catalog.get("moodle_courses", [])
 
-    # 1. Exact match on fullname or classe
+    # 2. Exact match on fullname or classe in moodle_courses
     for mc in moodle_courses:
         fn_norm = normalize_text(mc.get("fullname", ""))
         cl_norm = normalize_text(mc.get("classe", ""))
@@ -183,7 +197,7 @@ def resolve_course_id(item: dict[str, Any], catalog: dict[str, Any]) -> int | No
         if cls_compact and (cls_compact == fn_norm.replace(" ", "") or cls_compact == cl_norm.replace(" ", "")):
             return int(mc["course_id"])
 
-    # 2. Match prefix or substring, sorted by longest fullname / classe first
+    # 3. Match prefix or substring, sorted by longest fullname / classe first
     # (Descending order ensures e.g. 'Master ... M2' matches M2 before 'Master ...')
     for mc in sorted(moodle_courses, key=lambda x: max(len(x.get("fullname", "")), len(x.get("classe", ""))), reverse=True):
         fn_compact = normalize_text(mc.get("fullname", "")).replace(" ", "")

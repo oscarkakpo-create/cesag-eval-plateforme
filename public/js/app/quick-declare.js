@@ -172,6 +172,9 @@ async function sendQuick(prog, ecue, classe, prof, force) {
       moodle_course_id = String(prog.moodle_course_ids[idx]);
     }
   }
+  if (!moodle_course_id && prog?.moodle_course_id) {
+    moodle_course_id = String(prog.moodle_course_id);
+  }
   if (!moodle_course_id && prog?.default_moodle_course_id) {
     moodle_course_id = String(prog.default_moodle_course_id);
   }

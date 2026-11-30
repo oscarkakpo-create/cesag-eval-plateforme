@@ -879,7 +879,9 @@
       "moodle_course_ids": [
         1667
       ],
-      "default_moodle_course_id": 1667
+      "default_moodle_course_id": 1667,
+      "moodle_course_id": 1667,
+      "moodle_course_name": "Licence en Gestion - L1"
     },
     {
       "id": "licence-lg-2",
@@ -1279,7 +1281,9 @@
       "moodle_course_ids": [
         1672
       ],
-      "default_moodle_course_id": 1672
+      "default_moodle_course_id": 1672,
+      "moodle_course_id": 1672,
+      "moodle_course_name": "Licence en Gestion - L2"
     },
     {
       "id": "licence-lg-3-tbf",
@@ -1757,7 +1761,9 @@
       "moodle_course_ids": [
         2120
       ],
-      "default_moodle_course_id": 2120
+      "default_moodle_course_id": 2120,
+      "moodle_course_id": 2120,
+      "moodle_course_name": "Licence en Techniques Bancaires et Financières 3e année"
     },
     {
       "id": "licence-lg-3-egp",
@@ -2300,7 +2306,9 @@
       "moodle_course_ids": [
         2121
       ],
-      "default_moodle_course_id": 2121
+      "default_moodle_course_id": 2121,
+      "moodle_course_id": 2121,
+      "moodle_course_name": "Licence en Entrepreneuriat et Gestion des Projets 3e année"
     },
     {
       "id": "licence-lg-3-grh",
@@ -2674,7 +2682,9 @@
       "moodle_course_ids": [
         1677
       ],
-      "default_moodle_course_id": 1677
+      "default_moodle_course_id": 1677,
+      "moodle_course_id": 1677,
+      "moodle_course_name": "Licence en Gestion - L3"
     },
     {
       "id": "licence-lg-3-mdc",
@@ -3165,7 +3175,9 @@
       "moodle_course_ids": [
         1677
       ],
-      "default_moodle_course_id": 1677
+      "default_moodle_course_id": 1677,
+      "moodle_course_id": 1677,
+      "moodle_course_name": "Licence en Gestion - L3"
     },
     {
       "id": "licence-lcca-1",
@@ -3591,7 +3603,9 @@
       "moodle_course_ids": [
         1668
       ],
-      "default_moodle_course_id": 1668
+      "default_moodle_course_id": 1668,
+      "moodle_course_id": 1668,
+      "moodle_course_name": "Licence en Comptabilité, Contrôle et Audit - L1"
     },
     {
       "id": "licence-lcca-2",
@@ -3991,7 +4005,9 @@
       "moodle_course_ids": [
         1673
       ],
-      "default_moodle_course_id": 1673
+      "default_moodle_course_id": 1673,
+      "moodle_course_id": 1673,
+      "moodle_course_name": "Licence en Comptabilité, Contrôle et Audit - L2"
     },
     {
       "id": "licence-lcca-3",
@@ -4443,7 +4459,9 @@
       "moodle_course_ids": [
         1678
       ],
-      "default_moodle_course_id": 1678
+      "default_moodle_course_id": 1678,
+      "moodle_course_id": 1678,
+      "moodle_course_name": "Licence en Comptabilité, Contrôle et Audit - L3"
     },
     {
       "id": "licence-ltcf",
@@ -4765,7 +4783,9 @@
       "moodle_course_ids": [
         1682
       ],
-      "default_moodle_course_id": 1682
+      "default_moodle_course_id": 1682,
+      "moodle_course_id": 1682,
+      "moodle_course_name": "Licence en Techniques Comptables et Financières 3e année"
     },
     {
       "id": "licence-lgeo",
@@ -5324,7 +5344,9 @@
       "moodle_course_ids": [
         1680
       ],
-      "default_moodle_course_id": 1680
+      "default_moodle_course_id": 1680,
+      "moodle_course_id": 1680,
+      "moodle_course_name": "Licence en Gestion des Entreprises et Organisations"
     },
     {
       "id": "licence-lg-pme-pmi",
@@ -5776,7 +5798,9 @@
       "moodle_course_ids": [
         1677
       ],
-      "default_moodle_course_id": 1677
+      "default_moodle_course_id": 1677,
+      "moodle_course_id": 1680,
+      "moodle_course_name": "Licence en Gestion des Entreprises et Organisations"
     },
     {
       "id": "licence-lgss-2",
@@ -6032,7 +6056,9 @@
       "moodle_course_ids": [
         1672
       ],
-      "default_moodle_course_id": 1672
+      "default_moodle_course_id": 1672,
+      "moodle_course_id": 1672,
+      "moodle_course_name": "Licence en Gestion - L2"
     },
     {
       "id": "licence-lgss-3",
@@ -6445,7 +6471,9 @@
       "moodle_course_ids": [
         1677
       ],
-      "default_moodle_course_id": 1677
+      "default_moodle_course_id": 1677,
+      "moodle_course_id": 1677,
+      "moodle_course_name": "Licence en Gestion - L3"
     },
     {
       "id": "licence-lsmd-1",
@@ -6650,7 +6678,9 @@
       "moodle_course_ids": [
         1671
       ],
-      "default_moodle_course_id": 1671
+      "default_moodle_course_id": 1671,
+      "moodle_course_id": 1671,
+      "moodle_course_name": "Licence en Sciences du Management et de la Décision - L1"
     },
     {
       "id": "licence-lsmd-2",
@@ -6868,7 +6898,9 @@
       "moodle_course_ids": [
         1676
       ],
-      "default_moodle_course_id": 1676
+      "default_moodle_course_id": 1676,
+      "moodle_course_id": 1676,
+      "moodle_course_name": "Licence en Sciences du Management et de la Décision - L2"
     },
     {
       "id": "licence-lsmd-3",
@@ -7073,7 +7105,9 @@
       "moodle_course_ids": [
         1681
       ],
-      "default_moodle_course_id": 1681
+      "default_moodle_course_id": 1681,
+      "moodle_course_id": 1681,
+      "moodle_course_name": "Licence en Sciences du Management et de la Décision 3e année spéciale"
     },
     {
       "id": "licence-miage-l1",
@@ -7486,7 +7520,9 @@
       "moodle_course_ids": [
         1669
       ],
-      "default_moodle_course_id": 1669
+      "default_moodle_course_id": 1669,
+      "moodle_course_id": 1669,
+      "moodle_course_name": "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L1"
     },
     {
       "id": "licence-miage-l2",
@@ -7821,7 +7857,9 @@
       "moodle_course_ids": [
         1674
       ],
-      "default_moodle_course_id": 1674
+      "default_moodle_course_id": 1674,
+      "moodle_course_id": 1674,
+      "moodle_course_name": "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L2"
     },
     {
       "id": "licence-miage-l3",
@@ -8117,7 +8155,9 @@
       "moodle_course_ids": [
         1674
       ],
-      "default_moodle_course_id": 1674
+      "default_moodle_course_id": 1674,
+      "moodle_course_id": 1677,
+      "moodle_course_name": "Licence en Gestion - L3"
     },
     {
       "id": "licence-decogef-1",
@@ -8400,7 +8440,9 @@
       "moodle_course_ids": [
         1670
       ],
-      "default_moodle_course_id": 1670
+      "default_moodle_course_id": 1670,
+      "moodle_course_id": 1670,
+      "moodle_course_name": "Diplôme d’Études de Comptabilité et Gestion Financière - L1"
     },
     {
       "id": "licence-decogef-2",
@@ -8657,7 +8699,9 @@
       "moodle_course_ids": [
         1675
       ],
-      "default_moodle_course_id": 1675
+      "default_moodle_course_id": 1675,
+      "moodle_course_id": 1675,
+      "moodle_course_name": "Diplôme d’Études de Comptabilité et Gestion Financière - L2"
     },
     {
       "id": "licence-decogef-3",
@@ -8914,7 +8958,9 @@
       "moodle_course_ids": [
         1679
       ],
-      "default_moodle_course_id": 1679
+      "default_moodle_course_id": 1679,
+      "moodle_course_id": 1679,
+      "moodle_course_name": "Diplôme d’Études de Comptabilité et Gestion Financière - L3"
     },
     {
       "id": "master-mbf",
@@ -9432,7 +9478,9 @@
       "moodle_course_ids": [
         1696
       ],
-      "default_moodle_course_id": 1696
+      "default_moodle_course_id": 1696,
+      "moodle_course_id": 1696,
+      "moodle_course_name": "Master en Banque et Finance"
     },
     {
       "id": "master-mcca-1",
@@ -9951,7 +9999,9 @@
         1685,
         1712
       ],
-      "default_moodle_course_id": 1685
+      "default_moodle_course_id": 1685,
+      "moodle_course_id": 1685,
+      "moodle_course_name": "Master en Comptabilité, Contrôle et Audit - JOUR"
     },
     {
       "id": "master-mcca-2",
@@ -10522,7 +10572,9 @@
         1693,
         1711
       ],
-      "default_moodle_course_id": 1693
+      "default_moodle_course_id": 1693,
+      "moodle_course_id": 1693,
+      "moodle_course_name": "Master en Comptabilité, Contrôle et Audit - M2 - JOUR"
     },
     {
       "id": "master-macg-1",
@@ -10911,7 +10963,9 @@
         1683,
         1707
       ],
-      "default_moodle_course_id": 1683
+      "default_moodle_course_id": 1683,
+      "moodle_course_id": 1683,
+      "moodle_course_name": "Master en Audit et Contrôle de Gestion - JOUR"
     },
     {
       "id": "master-macg-2",
@@ -11313,7 +11367,9 @@
         1683,
         1707
       ],
-      "default_moodle_course_id": 1683
+      "default_moodle_course_id": 1683,
+      "moodle_course_id": 1683,
+      "moodle_course_name": "Master en Audit et Contrôle de Gestion - JOUR"
     },
     {
       "id": "master-mcgf-1",
@@ -11715,7 +11771,9 @@
         1684,
         1708
       ],
-      "default_moodle_course_id": 1684
+      "default_moodle_course_id": 1684,
+      "moodle_course_id": 1684,
+      "moodle_course_name": "Master en Comptabilité et Gestion Financière - JOUR"
     },
     {
       "id": "master-mcgf-2",
@@ -12089,7 +12147,9 @@
       "moodle_course_ids": [
         1692
       ],
-      "default_moodle_course_id": 1692
+      "default_moodle_course_id": 1692,
+      "moodle_course_id": 1692,
+      "moodle_course_name": "Master en Comptabilité et Gestion Financière - M2"
     },
     {
       "id": "master-mdbfa",
@@ -12517,7 +12577,9 @@
         1686,
         1709
       ],
-      "default_moodle_course_id": 1686
+      "default_moodle_course_id": 1686,
+      "moodle_course_id": 1686,
+      "moodle_course_name": "Master en Droit, Banque, Finance, Assurance - JOUR"
     },
     {
       "id": "master-mdbfa2-dbf",
@@ -12917,7 +12979,9 @@
       "moodle_course_ids": [
         1694
       ],
-      "default_moodle_course_id": 1694
+      "default_moodle_course_id": 1694,
+      "moodle_course_id": 1694,
+      "moodle_course_name": "Master en Droit, Banque, Finance, Assurance - M2"
     },
     {
       "id": "master-mdbfa2-itf",
@@ -13330,7 +13394,9 @@
       "moodle_course_ids": [
         1694
       ],
-      "default_moodle_course_id": 1694
+      "default_moodle_course_id": 1694,
+      "moodle_course_id": 1694,
+      "moodle_course_name": "Master en Droit, Banque, Finance, Assurance - M2"
     },
     {
       "id": "master-me3p-1",
@@ -13704,7 +13770,9 @@
       "moodle_course_ids": [
         1691
       ],
-      "default_moodle_course_id": 1691
+      "default_moodle_course_id": 1691,
+      "moodle_course_id": 1691,
+      "moodle_course_name": "Master en Évaluation des Projets, Programmes et Politiques"
     },
     {
       "id": "master-me3p-2",
@@ -14065,7 +14133,9 @@
       "moodle_course_ids": [
         1691
       ],
-      "default_moodle_course_id": 1691
+      "default_moodle_course_id": 1691,
+      "moodle_course_id": 1691,
+      "moodle_course_name": "Master en Évaluation des Projets, Programmes et Politiques"
     },
     {
       "id": "master-mgp-1",
@@ -14532,7 +14602,9 @@
         1687,
         1710
       ],
-      "default_moodle_course_id": 1687
+      "default_moodle_course_id": 1687,
+      "moodle_course_id": 1687,
+      "moodle_course_name": "Master en Gestion des Projets - JOUR"
     },
     {
       "id": "master-mgp-2",
@@ -14934,7 +15006,9 @@
         1687,
         1710
       ],
-      "default_moodle_course_id": 1687
+      "default_moodle_course_id": 1687,
+      "moodle_course_id": 1687,
+      "moodle_course_name": "Master en Gestion des Projets - JOUR"
     },
     {
       "id": "master-mms-1",
@@ -15399,7 +15473,9 @@
       "moodle_course_ids": [
         1689
       ],
-      "default_moodle_course_id": 1689
+      "default_moodle_course_id": 1689,
+      "moodle_course_id": 1689,
+      "moodle_course_name": "Master en Marketing et Stratégie"
     },
     {
       "id": "master-mms-2",
@@ -15838,7 +15914,9 @@
       "moodle_course_ids": [
         1689
       ],
-      "default_moodle_course_id": 1689
+      "default_moodle_course_id": 1689,
+      "moodle_course_id": 1689,
+      "moodle_course_name": "Master en Marketing et Stratégie"
     },
     {
       "id": "master-mgrh-1",
@@ -16277,7 +16355,9 @@
       "moodle_course_ids": [
         1688
       ],
-      "default_moodle_course_id": 1688
+      "default_moodle_course_id": 1688,
+      "moodle_course_id": 1688,
+      "moodle_course_name": "Master en Gestion des Ressources Humaines"
     },
     {
       "id": "master-mgrh-2",
@@ -16586,7 +16666,9 @@
       "moodle_course_ids": [
         1688
       ],
-      "default_moodle_course_id": 1688
+      "default_moodle_course_id": 1688,
+      "moodle_course_id": 1688,
+      "moodle_course_name": "Master en Gestion des Ressources Humaines"
     },
     {
       "id": "master-msmd-finance-1",
@@ -16791,7 +16873,9 @@
       "moodle_course_ids": [
         1690
       ],
-      "default_moodle_course_id": 1690
+      "default_moodle_course_id": 1690,
+      "moodle_course_id": 1690,
+      "moodle_course_name": "Master en Sciences du Management et de la Décision"
     },
     {
       "id": "master-msmd-finance-2",
@@ -16957,7 +17041,9 @@
       "moodle_course_ids": [
         1695
       ],
-      "default_moodle_course_id": 1695
+      "default_moodle_course_id": 1695,
+      "moodle_course_id": 1695,
+      "moodle_course_name": "Master en Sciences du Management et de la Décision - M2"
     },
     {
       "id": "master-msmd-actuariat-1",
@@ -17162,7 +17248,9 @@
       "moodle_course_ids": [
         1690
       ],
-      "default_moodle_course_id": 1690
+      "default_moodle_course_id": 1690,
+      "moodle_course_id": 1690,
+      "moodle_course_name": "Master en Sciences du Management et de la Décision"
     },
     {
       "id": "master-msmd-actuariat-2",
@@ -17341,7 +17429,9 @@
       "moodle_course_ids": [
         1695
       ],
-      "default_moodle_course_id": 1695
+      "default_moodle_course_id": 1695,
+      "moodle_course_id": 1695,
+      "moodle_course_name": "Master en Sciences du Management et de la Décision - M2"
     },
     {
       "id": "master-msmd-eco-appliquee",
@@ -17611,7 +17701,9 @@
       "moodle_course_ids": [
         1690
       ],
-      "default_moodle_course_id": 1690
+      "default_moodle_course_id": 1690,
+      "moodle_course_id": 1690,
+      "moodle_course_name": "Master en Sciences du Management et de la Décision"
     },
     {
       "id": "master-mdgl-1",
@@ -18089,7 +18181,9 @@
       "moodle_course_ids": [
         1691
       ],
-      "default_moodle_course_id": 1691
+      "default_moodle_course_id": 1691,
+      "moodle_course_id": 1687,
+      "moodle_course_name": "Master en Gestion des Projets - JOUR"
     },
     {
       "id": "master-mdgl-2",
@@ -18346,7 +18440,9 @@
       "moodle_course_ids": [
         1691
       ],
-      "default_moodle_course_id": 1691
+      "default_moodle_course_id": 1691,
+      "moodle_course_id": 1687,
+      "moodle_course_name": "Master en Gestion des Projets - JOUR"
     },
     {
       "id": "master-descogef-1",
@@ -18694,7 +18790,9 @@
       "moodle_course_ids": [
         1704
       ],
-      "default_moodle_course_id": 1704
+      "default_moodle_course_id": 1704,
+      "moodle_course_id": 1704,
+      "moodle_course_name": "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 1"
     },
     {
       "id": "master-descogef-2",
@@ -19018,7 +19116,9 @@
         1705,
         1706
       ],
-      "default_moodle_course_id": 1705
+      "default_moodle_course_id": 1705,
+      "moodle_course_id": 1705,
+      "moodle_course_name": "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 2"
     },
     {
       "id": "mba-mba-mee",
@@ -19470,7 +19570,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1697,
+      "moodle_course_name": "MBA en Administration et Gestion"
     },
     {
       "id": "mba-mba-msch",
@@ -19948,7 +20050,9 @@
       "moodle_course_ids": [
         1700
       ],
-      "default_moodle_course_id": 1700
+      "default_moodle_course_id": 1700,
+      "moodle_course_id": 1700,
+      "moodle_course_name": "MBA en Management Stratégique du Capital Humain"
     },
     {
       "id": "mba-mba-mcid",
@@ -20374,7 +20478,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1698,
+      "moodle_course_name": "MBA en Audit et Contrôle de Gestion"
     },
     {
       "id": "mba-mba-igf",
@@ -20777,7 +20883,9 @@
       "moodle_course_ids": [
         1700
       ],
-      "default_moodle_course_id": 1700
+      "default_moodle_course_id": 1700,
+      "moodle_course_id": 1698,
+      "moodle_course_name": "MBA en Audit et Contrôle de Gestion"
     },
     {
       "id": "mba-mba-acg-online",
@@ -21281,7 +21389,9 @@
       "moodle_course_ids": [
         1698
       ],
-      "default_moodle_course_id": 1698
+      "default_moodle_course_id": 1698,
+      "moodle_course_id": 1698,
+      "moodle_course_name": "MBA en Audit et Contrôle de Gestion"
     },
     {
       "id": "mba-mba-ag-online",
@@ -21683,7 +21793,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1697,
+      "moodle_course_name": "MBA en Administration et Gestion"
     },
     {
       "id": "mba-mba-gp-online",
@@ -22161,7 +22273,9 @@
       "moodle_course_ids": [
         1699
       ],
-      "default_moodle_course_id": 1699
+      "default_moodle_course_id": 1699,
+      "moodle_course_id": 1699,
+      "moodle_course_name": "MBA en Gestion des Projets"
     },
     {
       "id": "mba-mba-acg-executive",
@@ -22678,7 +22792,9 @@
       "moodle_course_ids": [
         1698
       ],
-      "default_moodle_course_id": 1698
+      "default_moodle_course_id": 1698,
+      "moodle_course_id": 1698,
+      "moodle_course_name": "MBA en Audit et Contrôle de Gestion"
     },
     {
       "id": "mba-mba-ag-executive",
@@ -23040,7 +23156,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1697,
+      "moodle_course_name": "MBA en Administration et Gestion"
     },
     {
       "id": "mba-mba-gp-executive",
@@ -23518,7 +23636,9 @@
       "moodle_course_ids": [
         1699
       ],
-      "default_moodle_course_id": 1699
+      "default_moodle_course_id": 1699,
+      "moodle_course_id": 1699,
+      "moodle_course_name": "MBA en Gestion des Projets"
     },
     {
       "id": "mba-mba-es",
@@ -23905,7 +24025,9 @@
       "moodle_course_ids": [
         1703
       ],
-      "default_moodle_course_id": 1703
+      "default_moodle_course_id": 1703,
+      "moodle_course_id": 1703,
+      "moodle_course_name": "MBA en Économie de la Santé"
     },
     {
       "id": "mba-mba-mss",
@@ -24516,7 +24638,9 @@
       "moodle_course_ids": [
         1702
       ],
-      "default_moodle_course_id": 1702
+      "default_moodle_course_id": 1702,
+      "moodle_course_id": 1702,
+      "moodle_course_name": "MBA en Management des Services de Santé"
     },
     {
       "id": "mba-mba-fi",
@@ -24825,7 +24949,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1698,
+      "moodle_course_name": "MBA en Audit et Contrôle de Gestion"
     },
     {
       "id": "mba-mba-mpa",
@@ -25147,7 +25273,9 @@
       "moodle_course_ids": [
         1701
       ],
-      "default_moodle_course_id": 1701
+      "default_moodle_course_id": 1701,
+      "moodle_course_id": 1701,
+      "moodle_course_name": "MBA en Management de la Performance Publique"
     },
     {
       "id": "mba-mba-mpp",
@@ -25521,7 +25649,9 @@
       "moodle_course_ids": [
         1701
       ],
-      "default_moodle_course_id": 1701
+      "default_moodle_course_id": 1701,
+      "moodle_course_id": 1701,
+      "moodle_course_name": "MBA en Management de la Performance Publique"
     },
     {
       "id": "mba-mba-ms",
@@ -25960,7 +26090,9 @@
       "moodle_course_ids": [
         1697
       ],
-      "default_moodle_course_id": 1697
+      "default_moodle_course_id": 1697,
+      "moodle_course_id": 1689,
+      "moodle_course_name": "Master en Marketing et Stratégie"
     }
   ],
   "intervenants_connus": [],
