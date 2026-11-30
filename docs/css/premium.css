@@ -394,8 +394,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cesag-green); 
 }
 
 /* ---------- Couleur par niveau : Licence vert · Master bleu · MBA or ---------- */
-[data-quick-niveau="Licence"], [data-niveau="Licence"] { --niv: #0B5D3B; --niv-soft: #EDF5F0; --niv-line: #BFDCCB; }
-[data-quick-niveau="Master"],  [data-niveau="Master"]  { --niv: #1E5FA6; --niv-soft: #EDF3FA; --niv-line: #C3D7EF; }
+[data-quick-niveau="Licence"], [data-niveau="Licence"],
+[data-quick-niveau="L1"], [data-niveau="L1"],
+[data-quick-niveau="L2"], [data-niveau="L2"],
+[data-quick-niveau="L3"], [data-niveau="L3"] { --niv: #0B5D3B; --niv-soft: #EDF5F0; --niv-line: #BFDCCB; }
+
+[data-quick-niveau="Master"],  [data-niveau="Master"],
+[data-quick-niveau="M1"],  [data-niveau="M1"],
+[data-quick-niveau="M2"],  [data-niveau="M2"]  { --niv: #1E5FA6; --niv-soft: #EDF3FA; --niv-line: #C3D7EF; }
+
 [data-quick-niveau="MBA"],     [data-niveau="MBA"]     { --niv: #8C6418; --niv-soft: #FAF5EA; --niv-line: #E8D5AE; }
 
 .btn-quick-niveau[data-quick-niveau] {
@@ -414,10 +421,30 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cesag-green); 
 .btn-quick-niveau[data-quick-niveau]:hover .ico,
 .btn-quick-niveau[data-quick-niveau]:hover .sub { color: #fff !important; }
 
-.pill-btn[data-niveau] { border-color: var(--niv-line) !important; color: var(--niv) !important; background: #fff !important; }
-.pill-btn[data-niveau]:hover { background: var(--niv-soft) !important; }
-.pill-btn[data-niveau].active { background: var(--niv) !important; border-color: var(--niv) !important; color: #fff !important; }
-.pill-btn[data-niveau] .pill-sub { color: inherit !important; opacity: .8; }
+.pill-btn[data-niveau] {
+  border: 1px solid var(--niv-line, #BFDCCB) !important;
+  border-top: 3px solid var(--niv, #0B5D3B) !important;
+  color: var(--niv, #0B5D3B) !important;
+  background: #FFFFFF !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.pill-btn[data-niveau]:hover {
+  background: var(--niv-soft, #EDF5F0) !important;
+}
+.pill-btn[data-niveau].active {
+  background: var(--niv, #0B5D3B) !important;
+  border-color: var(--niv, #0B5D3B) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px -2px rgba(11, 93, 59, 0.45) !important;
+}
+.pill-btn[data-niveau].active * {
+  color: #FFFFFF !important;
+}
+.pill-btn[data-niveau] .pill-sub {
+  color: inherit !important;
+  opacity: .85;
+}
 
 /* ---------- Carte « Formulaire express » : étapes ---------- */
 .express-steps { list-style: none; counter-reset: st; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
