@@ -27,8 +27,8 @@ PROGRAM_TO_COURSES = {
     # LICENCES
     "licence-lg-1": [1667], # Licence en Gestion - L1
     "licence-lg-2": [1672], # Licence en Gestion - L2
-    "licence-lg-3-tbf": [1677], # Licence en Gestion - L3
-    "licence-lg-3-egp": [1677],
+    "licence-lg-3-tbf": [2120], # Licence en Techniques Bancaires et Financières 3e année (LTBF 3)
+    "licence-lg-3-egp": [2121], # Licence en Entrepreneuriat et Gestion des Projets 3e année (LEGP 3)
     "licence-lg-3-grh": [1677],
     "licence-lg-3-mdc": [1677],
     "licence-lcca-1": [1668], # Licence en Comptabilité, Contrôle et Audit - L1

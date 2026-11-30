@@ -68,6 +68,8 @@ MOODLE_COURSES_372 = [
     {"course_id": 1680, "classe": "LGEO", "fullname": "Licence en Gestion des Entreprises et Organisations", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     {"course_id": 1681, "classe": "LSMD 3", "fullname": "Licence en Sciences du Management et de la Décision 3e année spéciale", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     {"course_id": 1682, "classe": "LTCF", "fullname": "Licence en Techniques Comptables et Financières 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
+    {"course_id": 2120, "classe": "LTBF 3", "fullname": "Licence en Techniques Bancaires et Financières 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
+    {"course_id": 2121, "classe": "LEGP 3", "fullname": "Licence en Entrepreneuriat et Gestion des Projets 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     # MASTER 1 (379)
     {"course_id": 1683, "classe": "MACG 1 Jour", "fullname": "Master en Audit et Contrôle de Gestion - JOUR", "niveau": "Master", "subcat_id": 379, "total_feedbacks": 36},
     {"course_id": 1684, "classe": "MCGF 1 Jour", "fullname": "Master en Comptabilité et Gestion Financière - JOUR", "niveau": "Master", "subcat_id": 379, "total_feedbacks": 36},
