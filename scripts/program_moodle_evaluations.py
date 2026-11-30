@@ -27,6 +27,7 @@ import asyncio
 import datetime
 import html
 import json
+import os
 import re
 import getpass
 import unicodedata
@@ -298,10 +299,16 @@ async def execute_playwright(
                 """({ moduleName, introHtml, ouv, clo }) => {
                     const nameField = document.querySelector('#id_name');
                     if (nameField) nameField.value = moduleName;
+                    // Description : TinyMCE (Moodle 4.x) écrase la zone de texte à l'envoi,
+                    // il faut donc passer par son API, sinon le carton reste le modèle générique.
+                    const tiny = window.tinymce && (window.tinymce.get('id_introeditor') || window.tinymce.get('id_intro'));
+                    if (tiny) { tiny.setContent(introHtml); tiny.save(); }
                     const introEditable = document.querySelector('#id_introeditoreditable');
                     if (introEditable) introEditable.innerHTML = introHtml;
-                    const introTextarea = document.querySelector('#id_intro');
-                    if (introTextarea) introTextarea.value = introHtml;
+                    ['#id_introeditor', '#id_intro'].forEach((sel) => {
+                        const ta = document.querySelector(sel);
+                        if (ta) ta.value = introHtml;
+                    });
                     const vis = document.querySelector('#id_visible');
                     if (vis) vis.value = '1';
                     // Disponibilité du Feedback : « Autoriser les réponses à partir du / jusqu'au »
@@ -380,15 +387,24 @@ async def execute_playwright(
 def send_results_to_cloud(results: list[dict[str, Any]]) -> None:
     if not results:
         return
-    rep = input(f"Envoyer les {len(results)} résultat(s) au Google Sheet maintenant ? (o/n) ").strip().lower()
-    if rep not in ("o", "oui", "y", "yes"):
-        print("Non envoyé : importez le fichier de résultats dans l'onglet Automatisation du site.")
-        return
-    pwd = getpass.getpass("Mot de passe coordination (non affiché, non enregistré) : ")
+    # Mot de passe mémorisé uniquement sur ce PC (hors dépôt GitHub) : saisi une seule fois.
+    pwd_file = Path.home() / ".cesag_coordination"
+    pwd = os.environ.get("CESAG_COORD_PASSWORD", "").strip()
+    if not pwd and pwd_file.exists():
+        pwd = pwd_file.read_text(encoding="utf-8").strip()
+    asked = False
+    if not pwd:
+        pwd = getpass.getpass("Mot de passe coordination (demandé une seule fois, mémorisé sur ce PC) : ").strip()
+        asked = True
     login = gas_post({"action": "login", "password": pwd})
     if not login.get("token"):
-        print(f"Connexion refusée : {login.get('error')}. Importez le fichier de résultats depuis le site.")
+        if pwd_file.exists():
+            pwd_file.unlink()
+        print(f"Connexion refusée : {login.get('error')}. Relancez pour ressaisir le mot de passe.")
         return
+    if asked:
+        pwd_file.write_text(pwd, encoding="utf-8")
+        print(f"Mot de passe mémorisé sur ce PC ({pwd_file}).")
     res = gas_post({"action": "importResults", "results": results, "token": login["token"]})
     if res.get("error"):
         print(f"Erreur Google Sheet : {res['error']}")
@@ -504,9 +520,8 @@ def main() -> None:
         return
 
     if not args.session.exists():
-        raise SystemExit(
-            "Pas encore connecté à Moodle : lancez d'abord  python scripts/program_moodle_evaluations.py --connexion"
-        )
+        print("Première utilisation : ouverture de Moodle pour mémoriser votre session...")
+        asyncio.run(login_moodle(args.session))
 
     results = asyncio.run(execute_playwright(planned, args.session, args.output, args.sync_local, args.voir))
     if not args.input:
