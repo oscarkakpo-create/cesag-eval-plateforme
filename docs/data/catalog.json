@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-30T10:06:07.217073+00:00",
+  "generated_at": "2026-11-30T10:21:08.051706+00:00",
   "moodle_base_url": "https://formations.cesagonline.com",
   "moodle_category_id": 372,
   "summary": {
-    "total_programmes": 52,
+    "total_programmes": 66,
     "total_ecues": 1843,
     "by_niveau": {
       "Licence": {
-        "programmes": 20,
+        "programmes": 23,
         "ecues": 610
       },
       "Master": {
-        "programmes": 16,
+        "programmes": 27,
         "ecues": 728
       },
       "MBA": {
@@ -5779,23 +5779,20 @@
       "default_moodle_course_id": 1677
     },
     {
-      "id": "licence-lgss",
-      "code": "LGSS",
-      "titre": "LGSS – LICENCE EN GESTION DES SERVICES DE SANTÉ",
+      "id": "licence-lgss-2",
+      "code": "LGSS 2",
+      "titre": "LGSS 2 – LICENCE 2 · LGSS – LICENCE EN GESTION DES SERVICES DE SANTÉ",
       "niveau": "Licence",
       "annees": [
-        "L2",
-        "L3"
+        "L2"
       ],
       "semestres": [
-        "SEMESTRE 4",
-        "SEMESTRE 5",
-        "SEMESTRE 6"
+        "SEMESTRE 4"
       ],
       "classes_suggerees": [
-        "Licence en Gestion - L3"
+        "Licence en Gestion - L2"
       ],
-      "ecue_count": 48,
+      "ecue_count": 18,
       "ecues": [
         {
           "code": "LPGSS 4.1.1",
@@ -6030,7 +6027,30 @@
           "tpe": 15,
           "total_h": 25,
           "credits": 1
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1672
+      ],
+      "default_moodle_course_id": 1672
+    },
+    {
+      "id": "licence-lgss-3",
+      "code": "LGSS 3",
+      "titre": "LGSS 3 – LICENCE 3 · LGSS – LICENCE EN GESTION DES SERVICES DE SANTÉ",
+      "niveau": "Licence",
+      "annees": [
+        "L3"
+      ],
+      "semestres": [
+        "SEMESTRE 5",
+        "SEMESTRE 6"
+      ],
+      "classes_suggerees": [
+        "Licence en Gestion - L3"
+      ],
+      "ecue_count": 30,
+      "ecues": [
         {
           "code": "LPGSS 5.1.1",
           "titre": "Assurance santé et vie : structure et pratiques",
@@ -6428,9 +6448,9 @@
       "default_moodle_course_id": 1677
     },
     {
-      "id": "licence-lsmd-l1",
+      "id": "licence-lsmd-1",
       "code": "LSMD 1",
-      "titre": "LSMD 1 – LICENCE 1 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION",
+      "titre": "LSMD 1 – LICENCE 1 · LSMD – LICENCE EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION",
       "niveau": "Licence",
       "annees": [
         "L1"
@@ -6633,9 +6653,9 @@
       "default_moodle_course_id": 1671
     },
     {
-      "id": "licence-lsmd-l2",
+      "id": "licence-lsmd-2",
       "code": "LSMD 2",
-      "titre": "LSMD 2 – LICENCE 2 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION",
+      "titre": "LSMD 2 – LICENCE 2 · LSMD – LICENCE EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION",
       "niveau": "Licence",
       "annees": [
         "L2"
@@ -6851,9 +6871,9 @@
       "default_moodle_course_id": 1676
     },
     {
-      "id": "licence-lsmd-l3",
+      "id": "licence-lsmd-3",
       "code": "LSMD 3",
-      "titre": "LSMD 3 – LICENCE 3 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION (SPÉCIALE)",
+      "titre": "LSMD 3 – LICENCE 3 · LSMD – LICENCE EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION",
       "niveau": "Licence",
       "annees": [
         "L3"
@@ -8100,29 +8120,21 @@
       "default_moodle_course_id": 1674
     },
     {
-      "id": "licence-decogef",
-      "code": "DECOGEF",
-      "titre": "DECOGEF – CYCLE PRÉPARATOIRE AU DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "id": "licence-decogef-1",
+      "code": "DECOGEF 1",
+      "titre": "DECOGEF 1 – LICENCE 1 · DECOGEF – CYCLE PRÉPARATOIRE AU DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
       "niveau": "Licence",
       "annees": [
-        "L1",
-        "L2",
-        "L3"
+        "L1"
       ],
       "semestres": [
         "SEMESTRE 1",
-        "SEMESTRE 2",
-        "SEMESTRE 3",
-        "SEMESTRE 4",
-        "SEMESTRE 5",
-        "SEMESTRE 6"
+        "SEMESTRE 2"
       ],
       "classes_suggerees": [
-        "Diplôme d’Études de Comptabilité et Gestion Financière - L1",
-        "Diplôme d’Études de Comptabilité et Gestion Financière - L2",
-        "Diplôme d’Études de Comptabilité et Gestion Financière - L3"
+        "Diplôme d’Études de Comptabilité et Gestion Financière - L1"
       ],
-      "ecue_count": 56,
+      "ecue_count": 20,
       "ecues": [
         {
           "code": "DECOGEF 1.1.1",
@@ -8383,7 +8395,30 @@
           "tpe": 25,
           "total_h": 50,
           "credits": 2
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1670
+      ],
+      "default_moodle_course_id": 1670
+    },
+    {
+      "id": "licence-decogef-2",
+      "code": "DECOGEF 2",
+      "titre": "DECOGEF 2 – LICENCE 2 · DECOGEF – CYCLE PRÉPARATOIRE AU DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "niveau": "Licence",
+      "annees": [
+        "L2"
+      ],
+      "semestres": [
+        "SEMESTRE 3",
+        "SEMESTRE 4"
+      ],
+      "classes_suggerees": [
+        "Diplôme d’Études de Comptabilité et Gestion Financière - L2"
+      ],
+      "ecue_count": 18,
+      "ecues": [
         {
           "code": "DECOGEF 3.1.1",
           "titre": "Le droit des instruments de crédit et de paiement",
@@ -8617,7 +8652,30 @@
           "tpe": 30,
           "total_h": 50,
           "credits": 2
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1675
+      ],
+      "default_moodle_course_id": 1675
+    },
+    {
+      "id": "licence-decogef-3",
+      "code": "DECOGEF 3",
+      "titre": "DECOGEF 3 – LICENCE 3 · DECOGEF – CYCLE PRÉPARATOIRE AU DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "niveau": "Licence",
+      "annees": [
+        "L3"
+      ],
+      "semestres": [
+        "SEMESTRE 5",
+        "SEMESTRE 6"
+      ],
+      "classes_suggerees": [
+        "Diplôme d’Études de Comptabilité et Gestion Financière - L3"
+      ],
+      "ecue_count": 18,
+      "ecues": [
         {
           "code": "DECOGEF 5.1.1",
           "titre": "Le droit de la concurrence et des entreprises en difficulté",
@@ -8854,11 +8912,9 @@
         }
       ],
       "moodle_course_ids": [
-        1670,
-        1675,
         1679
       ],
-      "default_moodle_course_id": 1670
+      "default_moodle_course_id": 1679
     },
     {
       "id": "master-mbf",
@@ -9379,27 +9435,22 @@
       "default_moodle_course_id": 1696
     },
     {
-      "id": "master-mcca",
-      "code": "MCCA",
-      "titre": "MCCA – MASTER EN COMPTABILITÉ, CONTRÔLE, AUDIT",
+      "id": "master-mcca-1",
+      "code": "MCCA 1",
+      "titre": "MCCA 1 – MASTER 1 · MCCA – MASTER EN COMPTABILITÉ, CONTRÔLE, AUDIT",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Comptabilité, Contrôle et Audit - JOUR",
-        "Master en Comptabilité, Contrôle et Audit - SOIR",
-        "Master en Comptabilité, Contrôle et Audit - M2 - JOUR",
-        "Master en Comptabilité, Contrôle et Audit - M2 - SOIR"
+        "Master en Comptabilité, Contrôle et Audit - SOIR"
       ],
-      "ecue_count": 80,
+      "ecue_count": 38,
       "ecues": [
         {
           "code": "MCCA 7.1.1",
@@ -9894,7 +9945,32 @@
           "tpe": 15,
           "total_h": 25,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1685,
+        1712
+      ],
+      "default_moodle_course_id": 1685
+    },
+    {
+      "id": "master-mcca-2",
+      "code": "MCCA 2",
+      "titre": "MCCA 2 – MASTER 2 · MCCA – MASTER EN COMPTABILITÉ, CONTRÔLE, AUDIT",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Comptabilité, Contrôle et Audit - M2 - JOUR",
+        "Master en Comptabilité, Contrôle et Audit - M2 - SOIR"
+      ],
+      "ecue_count": 42,
+      "ecues": [
         {
           "code": "MCCA 9.1.1",
           "titre": "Droit de la concurrence et du financement de l'entreprise",
@@ -10443,33 +10519,28 @@
         }
       ],
       "moodle_course_ids": [
-        1685,
-        1712,
         1693,
         1711
       ],
-      "default_moodle_course_id": 1685
+      "default_moodle_course_id": 1693
     },
     {
-      "id": "master-macg",
-      "code": "MACG",
-      "titre": "MACG – MASTER EN AUDIT ET CONTRÔLE DE GESTION",
+      "id": "master-macg-1",
+      "code": "MACG 1",
+      "titre": "MACG 1 – MASTER 1 · MACG – MASTER EN AUDIT ET CONTRÔLE DE GESTION",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Audit et Contrôle de Gestion - JOUR",
         "Master en Audit et Contrôle de Gestion - SOIR"
       ],
-      "ecue_count": 57,
+      "ecue_count": 28,
       "ecues": [
         {
           "code": "MACG 7.1.1",
@@ -10834,7 +10905,32 @@
           "tpe": 35,
           "total_h": 55,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1683,
+        1707
+      ],
+      "default_moodle_course_id": 1683
+    },
+    {
+      "id": "master-macg-2",
+      "code": "MACG 2",
+      "titre": "MACG 2 – MASTER 2 · MACG – MASTER EN AUDIT ET CONTRÔLE DE GESTION",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Audit et Contrôle de Gestion - JOUR",
+        "Master en Audit et Contrôle de Gestion - SOIR"
+      ],
+      "ecue_count": 29,
+      "ecues": [
         {
           "code": "MACG 9.1.1",
           "titre": "Droit social approfondi",
@@ -11220,26 +11316,22 @@
       "default_moodle_course_id": 1683
     },
     {
-      "id": "master-mcgf",
-      "code": "MCGF",
-      "titre": "MCGF – MASTER EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "id": "master-mcgf-1",
+      "code": "MCGF 1",
+      "titre": "MCGF 1 – MASTER 1 · MCGF – MASTER EN COMPTABILITÉ ET GESTION FINANCIÈRE",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Comptabilité et Gestion Financière - JOUR",
-        "Master en Comptabilité et Gestion Financière - SOIR",
-        "Master en Comptabilité et Gestion Financière - M2"
+        "Master en Comptabilité et Gestion Financière - SOIR"
       ],
-      "ecue_count": 56,
+      "ecue_count": 29,
       "ecues": [
         {
           "code": "MCGF 7.1.1",
@@ -11617,7 +11709,31 @@
           "tpe": 35,
           "total_h": 55,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1684,
+        1708
+      ],
+      "default_moodle_course_id": 1684
+    },
+    {
+      "id": "master-mcgf-2",
+      "code": "MCGF 2",
+      "titre": "MCGF 2 – MASTER 2 · MCGF – MASTER EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Comptabilité et Gestion Financière - M2"
+      ],
+      "ecue_count": 27,
+      "ecues": [
         {
           "code": "MCGF 9.1.1",
           "titre": "Droit social approfondi",
@@ -11971,11 +12087,9 @@
         }
       ],
       "moodle_course_ids": [
-        1684,
-        1708,
         1692
       ],
-      "default_moodle_course_id": 1684
+      "default_moodle_course_id": 1692
     },
     {
       "id": "master-mdbfa",
@@ -11991,8 +12105,7 @@
       ],
       "classes_suggerees": [
         "Master en Droit, Banque, Finance, Assurance - JOUR",
-        "Master en Droit, Banque, Finance, Assurance - SOIR",
-        "Master en Droit, Banque, Finance, Assurance - M2"
+        "Master en Droit, Banque, Finance, Assurance - SOIR"
       ],
       "ecue_count": 31,
       "ecues": [
@@ -12402,8 +12515,7 @@
       ],
       "moodle_course_ids": [
         1686,
-        1709,
-        1694
+        1709
       ],
       "default_moodle_course_id": 1686
     },
@@ -13221,24 +13333,21 @@
       "default_moodle_course_id": 1694
     },
     {
-      "id": "master-me3p",
-      "code": "ME3P",
-      "titre": "ME3P – MASTER EN ÉVALUATION DES PROJETS, PROGRAMMES ET POLITIQUES",
+      "id": "master-me3p-1",
+      "code": "ME3P 1",
+      "titre": "ME3P 1 – MASTER 1 · ME3P – MASTER EN ÉVALUATION DES PROJETS, PROGRAMMES ET POLITIQUES",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Évaluation des Projets, Programmes et Politiques"
       ],
-      "ecue_count": 53,
+      "ecue_count": 27,
       "ecues": [
         {
           "code": "ME3P 7.1.1",
@@ -13590,7 +13699,30 @@
           "tpe": 30,
           "total_h": 50,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1691
+      ],
+      "default_moodle_course_id": 1691
+    },
+    {
+      "id": "master-me3p-2",
+      "code": "ME3P 2",
+      "titre": "ME3P 2 – MASTER 2 · ME3P – MASTER EN ÉVALUATION DES PROJETS, PROGRAMMES ET POLITIQUES",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Évaluation des Projets, Programmes et Politiques"
+      ],
+      "ecue_count": 26,
+      "ecues": [
         {
           "code": "ME3P 9.1.1",
           "titre": "Modèles économiques appliqués à l'évaluation",
@@ -13936,25 +14068,22 @@
       "default_moodle_course_id": 1691
     },
     {
-      "id": "master-mgp",
-      "code": "MGP",
-      "titre": "MGP – MASTER EN GESTION DE PROJET",
+      "id": "master-mgp-1",
+      "code": "MGP 1",
+      "titre": "MGP 1 – MASTER 1 · MGP – MASTER EN GESTION DE PROJET",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Gestion des Projets - JOUR",
         "Master en Gestion des Projets - SOIR"
       ],
-      "ecue_count": 63,
+      "ecue_count": 34,
       "ecues": [
         {
           "code": "MGP 7.1.1",
@@ -14397,7 +14526,32 @@
           "tpe": 5,
           "total_h": 25,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1687,
+        1710
+      ],
+      "default_moodle_course_id": 1687
+    },
+    {
+      "id": "master-mgp-2",
+      "code": "MGP 2",
+      "titre": "MGP 2 – MASTER 2 · MGP – MASTER EN GESTION DE PROJET",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Gestion des Projets - JOUR",
+        "Master en Gestion des Projets - SOIR"
+      ],
+      "ecue_count": 29,
+      "ecues": [
         {
           "code": "MGP 9.1.1",
           "titre": "Planification et programmation des politiques, programmes et projet (Approche GAR)",
@@ -14783,24 +14937,21 @@
       "default_moodle_course_id": 1687
     },
     {
-      "id": "master-mms",
-      "code": "MMS",
-      "titre": "MMS – MASTER EN MARKETING ET STRATÉGIE",
+      "id": "master-mms-1",
+      "code": "MMS 1",
+      "titre": "MMS 1 – MASTER 1 · MMS – MASTER EN MARKETING ET STRATÉGIE",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Marketing et Stratégie"
       ],
-      "ecue_count": 66,
+      "ecue_count": 34,
       "ecues": [
         {
           "code": "MMS 7.1.1",
@@ -15243,7 +15394,30 @@
           "tpe": 20,
           "total_h": 50,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1689
+      ],
+      "default_moodle_course_id": 1689
+    },
+    {
+      "id": "master-mms-2",
+      "code": "MMS 2",
+      "titre": "MMS 2 – MASTER 2 · MMS – MASTER EN MARKETING ET STRATÉGIE",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Marketing et Stratégie"
+      ],
+      "ecue_count": 32,
+      "ecues": [
         {
           "code": "MMS 9.1.1",
           "titre": "Fondamentaux du brand management",
@@ -15667,24 +15841,21 @@
       "default_moodle_course_id": 1689
     },
     {
-      "id": "master-mgrh",
-      "code": "MGRH",
-      "titre": "MGRH – MASTER EN GESTION DES RESSOURCES HUMAINES",
+      "id": "master-mgrh-1",
+      "code": "MGRH 1",
+      "titre": "MGRH 1 – MASTER 1 · MGRH – MASTER EN GESTION DES RESSOURCES HUMAINES",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Gestion des Ressources Humaines"
       ],
-      "ecue_count": 54,
+      "ecue_count": 32,
       "ecues": [
         {
           "code": "MGRH 7.1.1",
@@ -16101,7 +16272,30 @@
           "tpe": 10,
           "total_h": 30,
           "credits": null
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1688
+      ],
+      "default_moodle_course_id": 1688
+    },
+    {
+      "id": "master-mgrh-2",
+      "code": "MGRH 2",
+      "titre": "MGRH 2 – MASTER 2 · MGRH – MASTER EN GESTION DES RESSOURCES HUMAINES",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Gestion des Ressources Humaines"
+      ],
+      "ecue_count": 22,
+      "ecues": [
         {
           "code": "MGRH 9.1.1",
           "titre": "Gestion administrative des RH",
@@ -16395,25 +16589,21 @@
       "default_moodle_course_id": 1688
     },
     {
-      "id": "master-msmd-finance",
-      "code": "MSMD Finance",
-      "titre": "MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS FINANCE",
+      "id": "master-msmd-finance-1",
+      "code": "MSMD Finance 1",
+      "titre": "MSMD Finance 1 – MASTER 1 · MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS FINANCE",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7 — TRONC COMMUN",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
-        "Master en Sciences du Management et de la Décision",
-        "Master en Sciences du Management et de la Décision - M2"
+        "Master en Sciences du Management et de la Décision"
       ],
-      "ecue_count": 25,
+      "ecue_count": 14,
       "ecues": [
         {
           "code": "MSMD 7.1.1",
@@ -16596,7 +16786,30 @@
           "tpe": 10,
           "total_h": 50,
           "credits": 2
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1690
+      ],
+      "default_moodle_course_id": 1690
+    },
+    {
+      "id": "master-msmd-finance-2",
+      "code": "MSMD Finance 2",
+      "titre": "MSMD Finance 2 – MASTER 2 · MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS FINANCE",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Sciences du Management et de la Décision - M2"
+      ],
+      "ecue_count": 11,
+      "ecues": [
         {
           "code": "MSMD-FIN 9.1.1",
           "titre": "Financements de développement international",
@@ -16742,31 +16955,26 @@
         }
       ],
       "moodle_course_ids": [
-        1690,
         1695
       ],
-      "default_moodle_course_id": 1690
+      "default_moodle_course_id": 1695
     },
     {
-      "id": "master-msmd-actuariat",
-      "code": "MSMD Actuariat",
-      "titre": "MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS ACTUARIAT",
+      "id": "master-msmd-actuariat-1",
+      "code": "MSMD Actuariat 1",
+      "titre": "MSMD Actuariat 1 – MASTER 1 · MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS ACTUARIAT",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7 — TRONC COMMUN",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
-        "Master en Sciences du Management et de la Décision",
-        "Master en Sciences du Management et de la Décision - M2"
+        "Master en Sciences du Management et de la Décision"
       ],
-      "ecue_count": 26,
+      "ecue_count": 14,
       "ecues": [
         {
           "code": "MSMD 7.1.1",
@@ -16949,7 +17157,30 @@
           "tpe": 30,
           "total_h": 50,
           "credits": 2
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1690
+      ],
+      "default_moodle_course_id": 1690
+    },
+    {
+      "id": "master-msmd-actuariat-2",
+      "code": "MSMD Actuariat 2",
+      "titre": "MSMD Actuariat 2 – MASTER 2 · MSMD – MASTER EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION · PARCOURS ACTUARIAT",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Sciences du Management et de la Décision - M2"
+      ],
+      "ecue_count": 12,
+      "ecues": [
         {
           "code": "MSMD-ACT 9.1.1",
           "titre": "Modèles stochastiques d'évaluation des risques",
@@ -17108,10 +17339,9 @@
         }
       ],
       "moodle_course_ids": [
-        1690,
         1695
       ],
-      "default_moodle_course_id": 1690
+      "default_moodle_course_id": 1695
     },
     {
       "id": "master-msmd-eco-appliquee",
@@ -17384,24 +17614,21 @@
       "default_moodle_course_id": 1690
     },
     {
-      "id": "master-mdgl",
-      "code": "MDGL",
-      "titre": "MDGL – MASTER EN DÉCENTRALISATION ET GOUVERNANCE LOCALE",
+      "id": "master-mdgl-1",
+      "code": "MDGL 1",
+      "titre": "MDGL 1 – MASTER 1 · MDGL – MASTER EN DÉCENTRALISATION ET GOUVERNANCE LOCALE",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
         "Master en Évaluation des Projets, Programmes et Politiques"
       ],
-      "ecue_count": 53,
+      "ecue_count": 35,
       "ecues": [
         {
           "code": "MDGL 7.1.1",
@@ -17857,7 +18084,30 @@
           "tpe": 15,
           "total_h": 25,
           "credits": 1
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1691
+      ],
+      "default_moodle_course_id": 1691
+    },
+    {
+      "id": "master-mdgl-2",
+      "code": "MDGL 2",
+      "titre": "MDGL 2 – MASTER 2 · MDGL – MASTER EN DÉCENTRALISATION ET GOUVERNANCE LOCALE",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Master en Évaluation des Projets, Programmes et Politiques"
+      ],
+      "ecue_count": 18,
+      "ecues": [
         {
           "code": "MDGL 9.1.1",
           "titre": "Concepts et méthodes de management public et new public management",
@@ -18099,26 +18349,21 @@
       "default_moodle_course_id": 1691
     },
     {
-      "id": "master-descogef",
-      "code": "DESCOGEF",
-      "titre": "DESCOGEF – DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "id": "master-descogef-1",
+      "code": "DESCOGEF 1",
+      "titre": "DESCOGEF 1 – MASTER 1 · DESCOGEF – DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
       "niveau": "Master",
       "annees": [
-        "M1",
-        "M2"
+        "M1"
       ],
       "semestres": [
         "SEMESTRE 7",
-        "SEMESTRE 8",
-        "SEMESTRE 9",
-        "SEMESTRE 10"
+        "SEMESTRE 8"
       ],
       "classes_suggerees": [
-        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 1",
-        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 2",
-        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 2e année spéciale"
+        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 1"
       ],
-      "ecue_count": 48,
+      "ecue_count": 25,
       "ecues": [
         {
           "code": "DESCOGEF 7.1.1",
@@ -18444,7 +18689,31 @@
           "tpe": 30,
           "total_h": 50,
           "credits": 2
-        },
+        }
+      ],
+      "moodle_course_ids": [
+        1704
+      ],
+      "default_moodle_course_id": 1704
+    },
+    {
+      "id": "master-descogef-2",
+      "code": "DESCOGEF 2",
+      "titre": "DESCOGEF 2 – MASTER 2 · DESCOGEF – DIPLÔME D'ÉTUDES SUPÉRIEURES EN COMPTABILITÉ ET GESTION FINANCIÈRE",
+      "niveau": "Master",
+      "annees": [
+        "M2"
+      ],
+      "semestres": [
+        "SEMESTRE 9",
+        "SEMESTRE 10"
+      ],
+      "classes_suggerees": [
+        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 2",
+        "Diplôme d’Études Supérieures en Comptabilité et Gestion Financière - 2e année spéciale"
+      ],
+      "ecue_count": 23,
+      "ecues": [
         {
           "code": "DESCOGEF 9.1.1",
           "titre": "Droit pénal",
@@ -18746,11 +19015,10 @@
         }
       ],
       "moodle_course_ids": [
-        1704,
         1705,
         1706
       ],
-      "default_moodle_course_id": 1704
+      "default_moodle_course_id": 1705
     },
     {
       "id": "mba-mba-mee",

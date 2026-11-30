@@ -343,25 +343,37 @@ def parse_plaquettes(pilot_classes: list[str]) -> dict[str, Any]:
                 niveau, sheet_name, annees, pilot_classes
             )
 
-            if sheet_name == "LSMD":
-                # Align LSMD with LG 1/2/3, LCCA 1/2/3, MIAGE 1/2/3 by creating dedicated level programs
-                for annee_code, annee_label, course_id, sems, short_code in [
-                    ("L1", "LSMD 1 – LICENCE 1 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION", 1671, ["SEMESTRE 1", "SEMESTRE 2"], "LSMD 1"),
-                    ("L2", "LSMD 2 – LICENCE 2 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION", 1676, ["SEMESTRE 3", "SEMESTRE 4"], "LSMD 2"),
-                    ("L3", "LSMD 3 – LICENCE 3 EN SCIENCES DU MANAGEMENT ET DE LA DÉCISION (SPÉCIALE)", 1681, ["SEMESTRE 5", "SEMESTRE 6"], "LSMD 3"),
-                ]:
+            if len(annees) > 1:
+                # Split multi-year sheet into dedicated single-level programs (e.g. L1/L2/L3 or M1/M2)
+                for annee_code in annees:
                     sub_ecues = [e for e in ecues if e["annee"] == annee_code]
+                    if not sub_ecues:
+                        continue
+                    sub_sems = list(dict.fromkeys(e["semestre"] for e in sub_ecues))
+                    clean_code = sheet_name.split("·")[0].strip()
+                    if annee_code in ("L1", "L2", "L3"):
+                        num = annee_code[1]
+                        short_code = f"{clean_code} {num}" if not clean_code.endswith(f" {num}") and not clean_code.endswith(num) else clean_code
+                        full_label = f"{short_code} – LICENCE {num} · {full_title}"
+                    elif annee_code in ("M1", "M2"):
+                        num = annee_code[1]
+                        short_code = f"{clean_code} {num}" if not clean_code.endswith(f" {num}") and not clean_code.endswith(num) else clean_code
+                        full_label = f"{short_code} – MASTER {num} · {full_title}"
+                    else:
+                        short_code = f"{clean_code} {annee_code}"
+                        full_label = f"{short_code} – {full_title}"
+
+                    sub_id = slugify_id(niveau, short_code)
                     total_ecues += len(sub_ecues)
-                    fname = next((c["fullname"] for c in MOODLE_COURSES_372 if c["course_id"] == course_id), short_code)
                     programs.append(
                         {
-                            "id": f"licence-lsmd-{annee_code.lower()}",
+                            "id": sub_id,
                             "code": short_code,
-                            "titre": annee_label,
+                            "titre": full_label,
                             "niveau": niveau,
                             "annees": [annee_code],
-                            "semestres": sems,
-                            "classes_suggerees": [fname],
+                            "semestres": sub_sems,
+                            "classes_suggerees": [],
                             "ecue_count": len(sub_ecues),
                             "ecues": sub_ecues,
                         }

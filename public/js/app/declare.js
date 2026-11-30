@@ -19,17 +19,31 @@ function getActiveDirection() {
   return (dirSel && dirSel.value) || state.activeDirection || "ALL";
 }
 
+const LEVEL_CONFIGS = [
+  { key: "L1", niveau: "Licence", label: "L1", title: "Licence 1ère année", icon: "📘" },
+  { key: "L2", niveau: "Licence", label: "L2", title: "Licence 2ème année", icon: "📘" },
+  { key: "L3", niveau: "Licence", label: "L3", title: "Licence 3ème année", icon: "📘" },
+  { key: "M1", niveau: "Master", label: "M1", title: "Master 1ère année", icon: "🎓" },
+  { key: "M2", niveau: "Master", label: "M2", title: "Master 2ème année", icon: "🎓" },
+  { key: "MBA", niveau: "MBA", label: "MBA", title: "MBA & Formations Exécutives", icon: "💼" },
+];
+
 function getProgramsByNiveau(niveau) {
   const query = normalizeText($("programmeSearch").value);
   const dir = getActiveDirection();
-  const subNiv = state.activeSubNiveau || "ALL";
   return (state.catalog.programs || []).filter((p) => {
-    if (niveau && p.niveau !== niveau) return false;
-    if (dir !== "ALL" && programDirection(p) !== dir) return false;
-    if (subNiv !== "ALL") {
-      const annees = p.annees || [];
-      if (!annees.includes(subNiv)) return false;
+    if (niveau) {
+      if (["L1", "L2", "L3", "M1", "M2"].includes(niveau)) {
+        if (!p.annees?.includes(niveau)) return false;
+      } else if (niveau === "Licence") {
+        if (p.niveau !== "Licence") return false;
+      } else if (niveau === "Master") {
+        if (p.niveau !== "Master") return false;
+      } else if (p.niveau !== niveau) {
+        return false;
+      }
     }
+    if (dir !== "ALL" && programDirection(p) !== dir) return false;
     if (!query) return true;
     return (
       normalizeText(p.code).includes(query) ||
@@ -42,93 +56,41 @@ function getSelectedProgram() {
   return (state.catalog.programs || []).find((p) => p.id === state.activeProgrammeId) || null;
 }
 
-function renderSubNiveauPills() {
-  const container = $("subNiveauPills");
-  if (!container) return;
-  const niv = state.activeNiveau;
-
-  if (niv === "MBA") {
-    container.innerHTML = "";
-    return;
-  }
-
-  let subLevels = [];
-  if (niv === "Licence") {
-    subLevels = [
-      { key: "ALL", label: "Toutes les années (L1, L2, L3)" },
-      { key: "L1", label: "📘 Licence 1 (L1)" },
-      { key: "L2", label: "📘 Licence 2 (L2)" },
-      { key: "L3", label: "📘 Licence 3 (L3)" },
-    ];
-  } else if (niv === "Master") {
-    subLevels = [
-      { key: "ALL", label: "Toutes les années (M1, M2)" },
-      { key: "M1", label: "🎓 Master 1 (M1)" },
-      { key: "M2", label: "🎓 Master 2 (M2)" },
-    ];
-  }
-
-  const activeSub = state.activeSubNiveau || "ALL";
-  container.innerHTML = subLevels
-    .map((item) => {
-      const active = activeSub === item.key ? "active" : "";
-      return `<button class="chip-btn ${active}" type="button" data-subniveau="${item.key}">${escapeHtml(item.label)}</button>`;
-    })
-    .join("");
-
-  container.querySelectorAll("[data-subniveau]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeSubNiveau = btn.dataset.subniveau;
-      state.activeProgrammeId = "";
-      renderSubNiveauPills();
-      renderProgramSelect(false);
-    });
-  });
-}
-
 function renderNiveauPills() {
   const container = $("niveauPills");
   const dirSel = $("directionFilterSelect");
   const activeDir = dirSel ? dirSel.value : (state.activeDirection || "ALL");
 
-  let levels = ["Licence", "Master", "MBA"];
+  let visibleLevels = LEVEL_CONFIGS;
   if (activeDir === "DPGELM") {
-    levels = ["Licence", "Master"];
-  } else if (activeDir === "DPECN") {
-    levels = ["MBA", "Licence", "Master"]; // MBA + DECOGEF (Licence) + DESCOGEF (Master)
+    visibleLevels = LEVEL_CONFIGS.filter((l) => l.key !== "MBA");
   }
 
-  if (!levels.includes(state.activeNiveau)) {
-    state.activeNiveau = levels[0];
+  const validKeys = visibleLevels.map((l) => l.key);
+  if (state.activeNiveau === "Licence") state.activeNiveau = "L1";
+  if (state.activeNiveau === "Master") state.activeNiveau = "M1";
+  if (!validKeys.includes(state.activeNiveau)) {
+    state.activeNiveau = validKeys[0];
   }
 
-  container.innerHTML = levels
-    .map((niv) => {
-      const info = state.catalog.summary?.by_niveau?.[niv] || {};
-      let countProg = info.programmes || (state.catalog.programs || []).filter((p) => p.niveau === niv).length;
-      let countEcue = info.ecues || 0;
-      if (activeDir === "DPGELM" || activeDir === "DPECN") {
-        const scoped = (state.catalog.programs || []).filter((p) => p.niveau === niv && programDirection(p) === activeDir);
-        countProg = scoped.length;
-        countEcue = scoped.reduce((acc, p) => acc + (Number(p.ecue_count) || 0), 0);
-      }
-      const active = state.activeNiveau === niv ? "active" : "";
-      const icon = niv === "Licence" ? "📘" : (niv === "Master" ? "🎓" : "💼");
+  container.innerHTML = visibleLevels
+    .map((item) => {
+      const progs = getProgramsByNiveau(item.key);
+      const countProg = progs.length;
+      const countEcue = progs.reduce((acc, p) => acc + (Number(p.ecue_count) || 0), 0);
+      const active = state.activeNiveau === item.key ? "active" : "";
       return `
-        <button class="pill-btn ${active}" type="button" data-niveau="${niv}">
-          <span>${icon} ${niv}</span>
-          <span class="pill-sub">${countProg} filière${countProg > 1 ? "s" : ""} · ${countEcue} ECUEs</span>
+        <button class="pill-btn ${active}" type="button" data-niveau="${item.key}" title="${escapeHtml(item.title)}">
+          <span>${item.icon} ${item.label}</span>
+          <span class="pill-sub">${countProg} filière${countProg > 1 ? "s" : ""} · ${countEcue} cours</span>
         </button>
       `;
     })
     .join("");
 
-  renderSubNiveauPills();
-
   container.querySelectorAll("[data-niveau]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeNiveau = btn.dataset.niveau;
-      state.activeSubNiveau = "ALL";
       state.activeProgrammeId = "";
       state.activeSemestre = "ALL";
       renderNiveauPills();

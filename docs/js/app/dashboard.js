@@ -6,35 +6,6 @@
 /* ------------------------------------------------------------------ */
 /* Tab 2: Dashboard, KPIs, Filters, Edit & Import/Export              */
 /* ------------------------------------------------------------------ */
-function deriveDeclarationSubNiveau(d) {
-  const niv = d.niveau || "";
-  const cls = (d.classe || "").toUpperCase();
-  const sem = (d.semestre || "").toUpperCase();
-  const code = (d.code_ecue || "").toUpperCase();
-
-  if (niv === "MBA") return "MBA";
-
-  if (cls.includes(" L1") || cls.endsWith("L1") || cls.includes("LICENCE 1") || sem.includes("SEMESTRE 1") || sem.includes("SEMESTRE 2") || code.includes(" 1.") || code.includes(" 2.")) {
-    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L1";
-  }
-  if (cls.includes(" L2") || cls.endsWith("L2") || cls.includes("LICENCE 2") || sem.includes("SEMESTRE 3") || sem.includes("SEMESTRE 4") || code.includes(" 3.") || code.includes(" 4.")) {
-    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L2";
-  }
-  if (cls.includes(" L3") || cls.endsWith("L3") || cls.includes("LICENCE 3") || cls.includes("SPÉCIALE") || sem.includes("SEMESTRE 5") || sem.includes("SEMESTRE 6") || code.includes(" 5.") || code.includes(" 6.")) {
-    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L3";
-  }
-
-  if (cls.includes(" M2") || cls.endsWith("M2") || cls.includes("MASTER 2") || sem.includes("SEMESTRE 9") || sem.includes("SEMESTRE 10") || code.includes(" 9.") || code.includes(" 10.")) {
-    return "M2";
-  }
-  if (cls.includes(" M1") || cls.endsWith("M1") || cls.includes("MASTER 1") || sem.includes("SEMESTRE 7") || sem.includes("SEMESTRE 8") || code.includes(" 7.") || code.includes(" 8.")) {
-    return "M1";
-  }
-  if (niv === "Master") return "M1";
-  if (niv === "Licence") return "L3";
-  return niv || "Autre";
-}
-
 function renderDashboard() {
   const stats = state.stats || computeStats(state.declarations);
   $("kpiTotal").textContent = String(stats.total);
@@ -50,28 +21,26 @@ function renderDashboard() {
   $("badgeTotalCount").textContent = String(stats.total);
   $("badgePendingCount").textContent = String(stats.a_programmer);
 
-  // Synthèse par Niveau (Licence, Master & MBA) avec détail par année
+  // Synthèse par Niveau (L1, L2, L3, M1, M2 & MBA)
   const nivGrid = $("niveauSummaryGrid");
-  nivGrid.innerHTML = ["Licence", "Master", "MBA"]
-    .map((niv) => {
-      const d = stats.par_niveau?.[niv] || { total: 0, a_programmer: 0, programmee: 0, realisee: 0 };
+  const levels = [
+    { key: "L1", label: "Licence 1 (L1)", icon: "📘" },
+    { key: "L2", label: "Licence 2 (L2)", icon: "📘" },
+    { key: "L3", label: "Licence 3 (L3)", icon: "📘" },
+    { key: "M1", label: "Master 1 (M1)", icon: "🎓" },
+    { key: "M2", label: "Master 2 (M2)", icon: "🎓" },
+    { key: "MBA", label: "MBA & Exécutif", icon: "💼" },
+  ];
+
+  nivGrid.innerHTML = levels
+    .map((item) => {
+      const d = stats.par_niveau?.[item.key] || { total: 0, a_programmer: 0, programmee: 0, realisee: 0 };
       const pct = d.total ? Math.round(((d.programmee + d.realisee) / d.total) * 100) : 0;
-      let detailSousNiveaux = "";
-      if (niv === "Licence") {
-        const l1 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L1").length;
-        const l2 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L2").length;
-        const l3 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L3").length;
-        detailSousNiveaux = `<div class="muted-small" style="margin-top:6px;font-size:11px;display:flex;gap:8px;"><span>L1 : <strong>${l1}</strong></span><span>L2 : <strong>${l2}</strong></span><span>L3 : <strong>${l3}</strong></span></div>`;
-      } else if (niv === "Master") {
-        const m1 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "M1").length;
-        const m2 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "M2").length;
-        detailSousNiveaux = `<div class="muted-small" style="margin-top:6px;font-size:11px;display:flex;gap:8px;"><span>M1 : <strong>${m1}</strong></span><span>M2 : <strong>${m2}</strong></span></div>`;
-      }
       return `
-        <div class="niveau-card">
+        <div class="niveau-card clickable" data-filter-card-niveau="${item.key}" style="cursor:pointer;" title="Cliquer pour filtrer sur ${escapeHtml(item.label)}">
           <div class="niveau-card-head">
-            <strong>${niv}</strong>
-            <span class="muted-small">${d.total} module(s) · ${pct}% traité</span>
+            <strong>${item.icon} ${item.label}</strong>
+            <span class="muted-small">${d.total} cours · ${pct}%</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" style="width:${pct}%"></div>
@@ -79,13 +48,23 @@ function renderDashboard() {
           <div class="niveau-mini-stats">
             <span>À prog. : <strong>${d.a_programmer}</strong></span>
             <span>Ouvertes : <strong>${d.programmee}</strong></span>
-            <span>Réalisées : <strong>${d.realisee}</strong></span>
+            <span>Faites : <strong>${d.realisee}</strong></span>
           </div>
-          ${detailSousNiveaux}
         </div>
       `;
     })
     .join("");
+
+  nivGrid.querySelectorAll("[data-filter-card-niveau]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const k = card.dataset.filterCardNiveau;
+      const sel = $("filterNiveau");
+      if (sel) {
+        sel.value = k;
+        renderDeclarationsTable();
+      }
+    });
+  });
 
   // Populate filterProgramme options
   const progFilter = $("filterProgramme");

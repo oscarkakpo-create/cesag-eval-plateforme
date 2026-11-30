@@ -143,6 +143,35 @@ function buildCartonVertHtml(moduleName, intervenantName, _classeName) {
   );
 }
 
+function deriveDeclarationSubNiveau(d) {
+  const niv = d.niveau || "";
+  const cls = (d.classe || "").toUpperCase();
+  const sem = (d.semestre || "").toUpperCase();
+  const code = (d.code_ecue || "").toUpperCase();
+
+  if (niv === "MBA") return "MBA";
+
+  if (cls.includes(" L1") || cls.endsWith("L1") || cls.includes("LICENCE 1") || sem.includes("SEMESTRE 1") || sem.includes("SEMESTRE 2") || code.includes(" 1.") || code.includes(" 2.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L1";
+  }
+  if (cls.includes(" L2") || cls.endsWith("L2") || cls.includes("LICENCE 2") || sem.includes("SEMESTRE 3") || sem.includes("SEMESTRE 4") || code.includes(" 3.") || code.includes(" 4.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L2";
+  }
+  if (cls.includes(" L3") || cls.endsWith("L3") || cls.includes("LICENCE 3") || cls.includes("SPÉCIALE") || sem.includes("SEMESTRE 5") || sem.includes("SEMESTRE 6") || code.includes(" 5.") || code.includes(" 6.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L3";
+  }
+
+  if (cls.includes(" M2") || cls.endsWith("M2") || cls.includes("MASTER 2") || sem.includes("SEMESTRE 9") || sem.includes("SEMESTRE 10") || code.includes(" 9.") || code.includes(" 10.")) {
+    return "M2";
+  }
+  if (cls.includes(" M1") || cls.endsWith("M1") || cls.includes("MASTER 1") || sem.includes("SEMESTRE 7") || sem.includes("SEMESTRE 8") || code.includes(" 7.") || code.includes(" 8.")) {
+    return "M1";
+  }
+  if (niv === "Master") return "M1";
+  if (niv === "Licence") return "L3";
+  return niv || "Autre";
+}
+
 function computeStats(items) {
   const active = items.filter((x) => x.statut !== "Annulee");
   const a_programmer = items.filter((x) => x.statut === "A_programmer").length;
@@ -158,8 +187,11 @@ function computeStats(items) {
   const total_repondants = items.reduce((acc, x) => acc + (Number(x.nb_repondants) || 0), 0);
 
   const par_niveau = {};
-  ["Licence", "Master", "MBA"].forEach((niv) => {
-    const sub = items.filter((x) => x.niveau === niv);
+  ["L1", "L2", "L3", "M1", "M2", "MBA", "Licence", "Master"].forEach((niv) => {
+    const sub = items.filter((x) => {
+      if (["Licence", "Master"].includes(niv)) return x.niveau === niv;
+      return deriveDeclarationSubNiveau(x) === niv;
+    });
     par_niveau[niv] = {
       total: sub.length,
       a_programmer: sub.filter((x) => x.statut === "A_programmer").length,

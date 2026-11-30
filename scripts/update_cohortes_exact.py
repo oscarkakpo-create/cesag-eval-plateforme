@@ -24,51 +24,88 @@ MOODLE_COHORTES_BY_ID = {
 
 # Define clean exact mapping from program id/code to Moodle course IDs
 PROGRAM_TO_COURSES = {
-    # LICENCES
+    # LICENCE 1 (Cat 376)
     "licence-lg-1": [1667], # Licence en Gestion - L1
+    "licence-lcca-1": [1668], # Licence en Comptabilité, Contrôle et Audit - L1
+    "licence-miage-l1": [1669], # MIAGE L1
+    "licence-decogef-1": [1670], # DECOGEF L1
+    "licence-lsmd-1": [1671], # LSMD L1
+    "licence-lsmd-l1": [1671],
+
+    # LICENCE 2 (Cat 377)
     "licence-lg-2": [1672], # Licence en Gestion - L2
+    "licence-lcca-2": [1673], # Licence en Comptabilité, Contrôle et Audit - L2
+    "licence-miage-l2": [1674], # MIAGE L2
+    "licence-decogef-2": [1675], # DECOGEF L2
+    "licence-lsmd-2": [1676], # LSMD L2
+    "licence-lsmd-l2": [1676],
+    "licence-lgss-2": [1672],
+
+    # LICENCE 3 (Cat 378)
     "licence-lg-3-tbf": [2120], # Licence en Techniques Bancaires et Financières 3e année (LTBF 3)
     "licence-lg-3-egp": [2121], # Licence en Entrepreneuriat et Gestion des Projets 3e année (LEGP 3)
     "licence-lg-3-grh": [1677],
     "licence-lg-3-mdc": [1677],
-    "licence-lcca-1": [1668], # Licence en Comptabilité, Contrôle et Audit - L1
-    "licence-lcca-2": [1673], # Licence en Comptabilité, Contrôle et Audit - L2
     "licence-lcca-3": [1678], # Licence en Comptabilité, Contrôle et Audit - L3
+    "licence-decogef-3": [1679], # DECOGEF L3
     "licence-ltcf": [1682], # Licence en Techniques Comptables et Financières 3e année
     "licence-lgeo": [1680], # Licence en Gestion des Entreprises et Organisations
     "licence-lg-pme-pmi": [1677], # LG3
-    "licence-lgss": [1677], # LG3
-    "licence-lsmd": [1671, 1676, 1681], # LSMD L1, L2, 3e année spéciale
-    "licence-lsmd-l1": [1671], # Licence en Sciences du Management et de la Décision - L1
-    "licence-lsmd-l2": [1676], # Licence en Sciences du Management et de la Décision - L2
-    "licence-lsmd-l3": [1681], # Licence en Sciences du Management et de la Décision 3e année spéciale
-    "licence-lsmd-1": [1671],
-    "licence-lsmd-2": [1676],
-    "licence-lsmd-3": [1681],
-    "licence-miage-l1": [1669], # MIAGE L1
-    "licence-miage-l2": [1674], # MIAGE L2
+    "licence-lgss-3": [1677], # LG3
+    "licence-lsmd-3": [1681], # LSMD L3 Spéciale
+    "licence-lsmd-l3": [1681],
     "licence-miage-l3": [1674], # MIAGE
-    "licence-decogef": [1670, 1675, 1679], # DECOGEF L1, L2, L3
 
-    # MASTERS
-    "master-macg": [1683, 1707], # JOUR (1683) & SOIR (1707)
-    "master-mcgf": [1684, 1708, 1692], # JOUR (1684), SOIR (1708), M2 (1692)
-    "master-mcca": [1685, 1712, 1693, 1711], # JOUR (1685), SOIR (1712), M2 JOUR (1693), M2 SOIR (1711)
-    "master-mdbfa": [1686, 1709, 1694], # JOUR (1686), SOIR (1709), M2 (1694)
-    "master-mdbfa2-dbf": [1694], # M2
-    "master-mdbfa2-itf": [1694], # M2
-    "master-me3p": [1691], # ME3P
-    "master-mgp": [1687, 1710], # JOUR (1687) & SOIR (1710)
-    "master-mms": [1689], # MMS
-    "master-mgrh": [1688], # MGRH
-    "master-msmd-finance": [1690, 1695], # MSMD (1690) & M2 (1695)
-    "master-msmd-actuariat": [1690, 1695], # MSMD (1690) & M2 (1695)
-    "master-msmd-eco-appliquee": [1690], # MSMD (1690, M1 uniquement - pas de M2 dans la maquette)
-    "master-mdgl": [1691], # Gouvernance / projets
-    "master-mbf": [1696], # Banque et Finance
-    "master-descogef": [1704, 1705, 1706], # DESCOGEF 1, 2, 2e année spéciale
+    # Legacy Licence Aliases
+    "licence-decogef": [1670, 1675, 1679],
+    "licence-lsmd": [1671, 1676, 1681],
+    "licence-lgss": [1677],
 
-    # MBA
+    # MASTER 1 (Cat 379)
+    "master-macg-1": [1683, 1707], # JOUR (1683) & SOIR (1707)
+    "master-mcgf-1": [1684, 1708], # JOUR (1684) & SOIR (1708)
+    "master-mcca-1": [1685, 1712], # JOUR (1685) & SOIR (1712)
+    "master-mdbfa": [1686, 1709], # JOUR (1686) & SOIR (1709)
+    "master-mgp-1": [1687, 1710], # JOUR (1687) & SOIR (1710)
+    "master-mgrh-1": [1688],
+    "master-mms-1": [1689],
+    "master-msmd-finance-1": [1690],
+    "master-msmd-actuariat-1": [1690],
+    "master-msmd-eco-appliquee": [1690],
+    "master-me3p-1": [1691],
+    "master-mdgl-1": [1691],
+    "master-descogef-1": [1704],
+
+    # MASTER 2 (Cat 380)
+    "master-mcgf-2": [1692],
+    "master-mcca-2": [1693, 1711], # JOUR (1693) & SOIR (1711)
+    "master-mdbfa2-dbf": [1694],
+    "master-mdbfa2-itf": [1694],
+    "master-msmd-finance-2": [1695],
+    "master-msmd-actuariat-2": [1695],
+    "master-mbf": [1696],
+    "master-macg-2": [1683, 1707],
+    "master-mgp-2": [1687, 1710],
+    "master-mms-2": [1689],
+    "master-mgrh-2": [1688],
+    "master-me3p-2": [1691],
+    "master-mdgl-2": [1691],
+    "master-descogef-2": [1705, 1706],
+
+    # Legacy Master Aliases
+    "master-macg": [1683, 1707],
+    "master-mcgf": [1684, 1708, 1692],
+    "master-mcca": [1685, 1712, 1693, 1711],
+    "master-mgp": [1687, 1710],
+    "master-mms": [1689],
+    "master-mgrh": [1688],
+    "master-me3p": [1691],
+    "master-mdgl": [1691],
+    "master-msmd-finance": [1690, 1695],
+    "master-msmd-actuariat": [1690, 1695],
+    "master-descogef": [1704, 1705, 1706],
+
+    # MBA (Cat 375)
     "mba-mba-ag-online": [1697], # MBA en Administration et Gestion
     "mba-mba-ag-executive": [1697],
     "mba-mba-acg-online": [1698], # MBA en Audit et Contrôle de Gestion
@@ -125,5 +162,5 @@ with open(catalog_js_path, "w", encoding="utf-8") as f:
     f.write(js_content)
 
 print(f"Updated {len(updated_programs)} programs with EXACT {len(all_exact_cohortes)} Moodle cohortes.")
-print("Sample program classes_suggerees for MACG:", [p for p in updated_programs if p['code'] == 'MACG'][0]['classes_suggerees'])
+print("Sample program classes_suggerees for MACG 1:", [p for p in updated_programs if p['code'] == 'MACG 1'][0]['classes_suggerees'])
 print("Sample program classes_suggerees for LG 1:", [p for p in updated_programs if p['code'] == 'LG 1'][0]['classes_suggerees'])
