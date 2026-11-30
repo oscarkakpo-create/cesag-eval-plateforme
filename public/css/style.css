@@ -1619,3 +1619,51 @@ body.mode-cockpit .landing-hero {
     gap: 10px;
   }
 }
+
+/* Badges et filtres Sous-Niveaux (L1, L2, L3, M1, M2, MBA) */
+.badge-subniveau {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.badge-subniveau.badge-licence {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+.badge-subniveau.badge-master {
+  background: #FAF5FF;
+  color: #7E22CE;
+  border: 1px solid #E9D5FF;
+}
+.badge-subniveau.badge-mba {
+  background: #FFFBEB;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.subniveau-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.subniveau-pills .chip-btn {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+.subniveau-pills .chip-btn.active {
+  background: var(--cesag-green);
+  color: #fff;
+  border-color: var(--cesag-green);
+}

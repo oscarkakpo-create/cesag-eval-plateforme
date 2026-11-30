@@ -169,14 +169,17 @@
             <button class="btn-quick-niveau" data-quick-niveau="Licence" type="button">
               <span style="font-size:24px;margin-bottom:2px;">📘</span>
               <span style="font-weight:800;font-size:14px;">LICENCE</span>
+              <span style="font-size:10.5px;color:var(--text-secondary);font-weight:600;margin-top:2px;">L1 · L2 · L3</span>
             </button>
             <button class="btn-quick-niveau" data-quick-niveau="Master" type="button">
               <span style="font-size:24px;margin-bottom:2px;">🎓</span>
               <span style="font-weight:800;font-size:14px;">MASTER</span>
+              <span style="font-size:10.5px;color:var(--text-secondary);font-weight:600;margin-top:2px;">M1 · M2</span>
             </button>
             <button class="btn-quick-niveau" data-quick-niveau="MBA" type="button">
               <span style="font-size:24px;margin-bottom:2px;">💼</span>
               <span style="font-weight:800;font-size:14px;">MBA</span>
+              <span style="font-size:10.5px;color:var(--text-secondary);font-weight:600;margin-top:2px;">Exécutif &amp; Pro</span>
             </button>
           </div>
         </div>
@@ -282,6 +285,7 @@
           <div class="form-group">
             <label class="form-label">Votre niveau</label>
             <div id="niveauPills" class="niveau-pills" role="group" aria-label="Niveau"></div>
+            <div id="subNiveauPills" class="subniveau-pills" role="group" aria-label="Année d'étude"></div>
           </div>
 
           <div class="form-row-2 prog-row">
@@ -463,9 +467,20 @@
           </select>
           <select id="filterNiveau" class="select select-sm">
             <option value="">Tous les niveaux</option>
-            <option value="Licence">Licence</option>
-            <option value="Master">Master</option>
-            <option value="MBA">MBA</option>
+            <optgroup label="Licence">
+              <option value="Licence">Toute la Licence</option>
+              <option value="L1">↳ Licence 1 (L1)</option>
+              <option value="L2">↳ Licence 2 (L2)</option>
+              <option value="L3">↳ Licence 3 (L3)</option>
+            </optgroup>
+            <optgroup label="Master">
+              <option value="Master">Tout le Master</option>
+              <option value="M1">↳ Master 1 (M1)</option>
+              <option value="M2">↳ Master 2 (M2)</option>
+            </optgroup>
+            <optgroup label="MBA &amp; Exécutif">
+              <option value="MBA">MBA &amp; Exécutif</option>
+            </optgroup>
           </select>
           <select id="filterProgramme" class="select select-sm">
             <option value="">Tous les programmes</option>

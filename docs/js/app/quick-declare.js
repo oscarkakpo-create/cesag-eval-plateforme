@@ -91,7 +91,7 @@ function openQuickDeclare(prog, ecue) {
   const existing = findExistingDeclarationForClass(classe, ecue.titre);
   showQuickStep({
     icon: SYM.question, tone: "blue",
-    kicker: classe,
+    kicker: `${prog.niveau} ${ecue.annee ? "· " + ecue.annee : ""} · ${classe}`,
     title: `${ecue.titre} : ce cours est-il terminé ?`,
     body: existing
       ? `<p class="qd-warn">Déjà déclaré pour cette cohorte (${escapeHtml(STATUT_LABELS[existing.statut] || existing.statut)}).</p>`
@@ -141,7 +141,7 @@ function confirmQuick(prog, ecue, classe, prof, force = false) {
     icon: SYM.alert, tone: "amber",
     kicker: "Confirmation",
     title: "Êtes-vous sûr ?",
-    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br>${escapeHtml(classe)} · Prof : ${escapeHtml(prof)}</p>
+    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>Prof : <strong>${escapeHtml(prof)}</strong></p>
       <p class="qd-notice">${SYM.bell}<span>En confirmant, ${NOTIF_TARGET} reçoit immédiatement une notification.</span></p>`,
     actions: [
       { label: "Non", sym: "no", onClick: () => askProf(prog, ecue, classe, prof) },

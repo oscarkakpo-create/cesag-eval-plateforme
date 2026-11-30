@@ -22,9 +22,14 @@ function getActiveDirection() {
 function getProgramsByNiveau(niveau) {
   const query = normalizeText($("programmeSearch").value);
   const dir = getActiveDirection();
+  const subNiv = state.activeSubNiveau || "ALL";
   return (state.catalog.programs || []).filter((p) => {
     if (niveau && p.niveau !== niveau) return false;
     if (dir !== "ALL" && programDirection(p) !== dir) return false;
+    if (subNiv !== "ALL") {
+      const annees = p.annees || [];
+      if (!annees.includes(subNiv)) return false;
+    }
     if (!query) return true;
     return (
       normalizeText(p.code).includes(query) ||
@@ -35,6 +40,50 @@ function getProgramsByNiveau(niveau) {
 
 function getSelectedProgram() {
   return (state.catalog.programs || []).find((p) => p.id === state.activeProgrammeId) || null;
+}
+
+function renderSubNiveauPills() {
+  const container = $("subNiveauPills");
+  if (!container) return;
+  const niv = state.activeNiveau;
+
+  if (niv === "MBA") {
+    container.innerHTML = "";
+    return;
+  }
+
+  let subLevels = [];
+  if (niv === "Licence") {
+    subLevels = [
+      { key: "ALL", label: "Toutes les années (L1, L2, L3)" },
+      { key: "L1", label: "📘 Licence 1 (L1)" },
+      { key: "L2", label: "📘 Licence 2 (L2)" },
+      { key: "L3", label: "📘 Licence 3 (L3)" },
+    ];
+  } else if (niv === "Master") {
+    subLevels = [
+      { key: "ALL", label: "Toutes les années (M1, M2)" },
+      { key: "M1", label: "🎓 Master 1 (M1)" },
+      { key: "M2", label: "🎓 Master 2 (M2)" },
+    ];
+  }
+
+  const activeSub = state.activeSubNiveau || "ALL";
+  container.innerHTML = subLevels
+    .map((item) => {
+      const active = activeSub === item.key ? "active" : "";
+      return `<button class="chip-btn ${active}" type="button" data-subniveau="${item.key}">${escapeHtml(item.label)}</button>`;
+    })
+    .join("");
+
+  container.querySelectorAll("[data-subniveau]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeSubNiveau = btn.dataset.subniveau;
+      state.activeProgrammeId = "";
+      renderSubNiveauPills();
+      renderProgramSelect(false);
+    });
+  });
 }
 
 function renderNiveauPills() {
@@ -74,9 +123,12 @@ function renderNiveauPills() {
     })
     .join("");
 
+  renderSubNiveauPills();
+
   container.querySelectorAll("[data-niveau]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeNiveau = btn.dataset.niveau;
+      state.activeSubNiveau = "ALL";
       state.activeProgrammeId = "";
       state.activeSemestre = "ALL";
       renderNiveauPills();
@@ -110,7 +162,8 @@ function renderProgramSelect(preserveCurrent = false) {
     list
       .map((p) => {
         const selected = p.id === state.activeProgrammeId ? "selected" : "";
-        return `<option value="${escapeHtml(p.id)}" ${selected}>${escapeHtml(p.code)} — ${escapeHtml(p.titre)} (${p.ecue_count} cours)</option>`;
+        const tag = p.annees?.length ? p.annees.join(" / ") : p.niveau;
+        return `<option value="${escapeHtml(p.id)}" ${selected}>[${tag}] ${escapeHtml(p.code)} — ${escapeHtml(p.titre)} (${p.ecue_count} cours)</option>`;
       })
       .join("");
 

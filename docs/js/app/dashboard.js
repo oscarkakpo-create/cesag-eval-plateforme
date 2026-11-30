@@ -6,6 +6,35 @@
 /* ------------------------------------------------------------------ */
 /* Tab 2: Dashboard, KPIs, Filters, Edit & Import/Export              */
 /* ------------------------------------------------------------------ */
+function deriveDeclarationSubNiveau(d) {
+  const niv = d.niveau || "";
+  const cls = (d.classe || "").toUpperCase();
+  const sem = (d.semestre || "").toUpperCase();
+  const code = (d.code_ecue || "").toUpperCase();
+
+  if (niv === "MBA") return "MBA";
+
+  if (cls.includes(" L1") || cls.endsWith("L1") || cls.includes("LICENCE 1") || sem.includes("SEMESTRE 1") || sem.includes("SEMESTRE 2") || code.includes(" 1.") || code.includes(" 2.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L1";
+  }
+  if (cls.includes(" L2") || cls.endsWith("L2") || cls.includes("LICENCE 2") || sem.includes("SEMESTRE 3") || sem.includes("SEMESTRE 4") || code.includes(" 3.") || code.includes(" 4.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L2";
+  }
+  if (cls.includes(" L3") || cls.endsWith("L3") || cls.includes("LICENCE 3") || cls.includes("SPÉCIALE") || sem.includes("SEMESTRE 5") || sem.includes("SEMESTRE 6") || code.includes(" 5.") || code.includes(" 6.")) {
+    if (niv === "Licence" || cls.includes("LICENCE") || cls.startsWith("L")) return "L3";
+  }
+
+  if (cls.includes(" M2") || cls.endsWith("M2") || cls.includes("MASTER 2") || sem.includes("SEMESTRE 9") || sem.includes("SEMESTRE 10") || code.includes(" 9.") || code.includes(" 10.")) {
+    return "M2";
+  }
+  if (cls.includes(" M1") || cls.endsWith("M1") || cls.includes("MASTER 1") || sem.includes("SEMESTRE 7") || sem.includes("SEMESTRE 8") || code.includes(" 7.") || code.includes(" 8.")) {
+    return "M1";
+  }
+  if (niv === "Master") return "M1";
+  if (niv === "Licence") return "L3";
+  return niv || "Autre";
+}
+
 function renderDashboard() {
   const stats = state.stats || computeStats(state.declarations);
   $("kpiTotal").textContent = String(stats.total);
@@ -21,12 +50,23 @@ function renderDashboard() {
   $("badgeTotalCount").textContent = String(stats.total);
   $("badgePendingCount").textContent = String(stats.a_programmer);
 
-  // Synthèse par Niveau (Licence, Master & MBA)
+  // Synthèse par Niveau (Licence, Master & MBA) avec détail par année
   const nivGrid = $("niveauSummaryGrid");
   nivGrid.innerHTML = ["Licence", "Master", "MBA"]
     .map((niv) => {
       const d = stats.par_niveau?.[niv] || { total: 0, a_programmer: 0, programmee: 0, realisee: 0 };
       const pct = d.total ? Math.round(((d.programmee + d.realisee) / d.total) * 100) : 0;
+      let detailSousNiveaux = "";
+      if (niv === "Licence") {
+        const l1 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L1").length;
+        const l2 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L2").length;
+        const l3 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "L3").length;
+        detailSousNiveaux = `<div class="muted-small" style="margin-top:6px;font-size:11px;display:flex;gap:8px;"><span>L1 : <strong>${l1}</strong></span><span>L2 : <strong>${l2}</strong></span><span>L3 : <strong>${l3}</strong></span></div>`;
+      } else if (niv === "Master") {
+        const m1 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "M1").length;
+        const m2 = state.declarations.filter((x) => deriveDeclarationSubNiveau(x) === "M2").length;
+        detailSousNiveaux = `<div class="muted-small" style="margin-top:6px;font-size:11px;display:flex;gap:8px;"><span>M1 : <strong>${m1}</strong></span><span>M2 : <strong>${m2}</strong></span></div>`;
+      }
       return `
         <div class="niveau-card">
           <div class="niveau-card-head">
@@ -41,6 +81,7 @@ function renderDashboard() {
             <span>Ouvertes : <strong>${d.programmee}</strong></span>
             <span>Réalisées : <strong>${d.realisee}</strong></span>
           </div>
+          ${detailSousNiveaux}
         </div>
       `;
     })
@@ -69,7 +110,14 @@ function renderDeclarationsTable() {
   const rows = state.declarations
     .filter((d) => {
       if (fStatut && d.statut !== fStatut) return false;
-      if (fNiveau && d.niveau !== fNiveau) return false;
+      if (fNiveau) {
+        if (fNiveau === "Licence" && d.niveau !== "Licence") return false;
+        else if (fNiveau === "Master" && d.niveau !== "Master") return false;
+        else if (fNiveau === "MBA" && d.niveau !== "MBA") return false;
+        else if (["L1", "L2", "L3", "M1", "M2"].includes(fNiveau)) {
+          if (deriveDeclarationSubNiveau(d) !== fNiveau) return false;
+        }
+      }
       if (fProg && d.programme !== fProg) return false;
       if (fQuery) {
         const blob = normalizeText(
@@ -100,6 +148,13 @@ function renderDeclarationsTable() {
   tbody.innerHTML = rows
     .map((d) => {
       const statutLabel = STATUT_LABELS[d.statut] || d.statut;
+      const subNiv = deriveDeclarationSubNiveau(d);
+      const badgeCls = subNiv.startsWith("L")
+        ? "badge-licence"
+        : subNiv.startsWith("M") && subNiv !== "MBA"
+        ? "badge-master"
+        : "badge-mba";
+
       const moodleCell = d.lien_moodle
         ? `<a class="moodle-link" href="${escapeHtml(d.lien_moodle)}" target="_blank" rel="noopener">CMID ${escapeHtml(d.cmid || "Ouvrir")} ↗</a>`
         : d.moodle_course_id
@@ -120,7 +175,10 @@ function renderDeclarationsTable() {
             <div class="cell-sub">${escapeHtml(d.id)}</div>
           </td>
           <td>
-            <div class="cell-main">${escapeHtml(d.classe)}</div>
+            <div class="cell-main" style="display:flex;align-items:center;gap:6px;">
+              <span class="badge-subniveau ${badgeCls}">${escapeHtml(subNiv)}</span>
+              <span>${escapeHtml(d.classe)}</span>
+            </div>
             <div class="cell-sub">${escapeHtml(d.niveau || "")} ${d.programme ? "· " + escapeHtml(d.programme) : ""}</div>
           </td>
           <td>
@@ -135,7 +193,7 @@ function renderDeclarationsTable() {
             ${moodleCell}
             ${d.date_ouverture ? `<div class="cell-sub">Ouv. ${escapeHtml(d.date_ouverture)}</div>` : ""}
           </td>
-          <td>${d.nb_repondants !== null && d.nb_repondants !== undefined && d.nb_repondants !== "" ? escapeHtml(d.nb_repondants) : "—"}</td>
+          <td>${d.nb_repondants !== null && d.nb_repondants !== undefined && d.nb_repondants !== "" ? escapeHtml(String(d.nb_repondants)) : "—"}</td>
           <td>
             <div class="row-actions">
               ${quickNextBtn}
