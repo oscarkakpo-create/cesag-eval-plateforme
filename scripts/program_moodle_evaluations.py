@@ -384,10 +384,56 @@ async def execute_playwright(
     return results
 
 
+def update_sheet_via_gsheets_cli(results: list[dict[str, Any]]) -> bool:
+    """Met à jour le Google Sheet directement via le CLI gsheets connecté sans mot de passe."""
+    import subprocess
+    try:
+        sheet_data = gas_get({"action": "list"})
+        decls = sheet_data.get("declarations", [])
+        if not decls:
+            return False
+        
+        id_to_row = {d["id"]: idx + 2 for idx, d in enumerate(decls)}
+        updated = 0
+        for res in results:
+            rid = res.get("id")
+            if not rid or rid not in id_to_row:
+                continue
+            row_num = id_to_row[rid]
+            
+            # 1. Statut -> Programmee
+            statut = res.get("statut", "Programmee")
+            subprocess.run(
+                ["gsheets", "mutate", "write", "1PVRpET7yYune0RlTYf6YBOw2IfFEP-DU5dsDqEAo5Rs", f"Declarations!B{row_num}", statut],
+                check=True, capture_output=True, text=True
+            )
+            
+            # 2. CMID, Course ID, Lien Moodle
+            cmid = str(res.get("cmid", ""))
+            cid = str(res.get("moodle_course_id", ""))
+            lien = str(res.get("lien_moodle", ""))
+            vals = f"{cmid},{cid},{lien}"
+            subprocess.run(
+                ["gsheets", "mutate", "write", "1PVRpET7yYune0RlTYf6YBOw2IfFEP-DU5dsDqEAo5Rs", f"Declarations!N{row_num}:P{row_num}", vals],
+                check=True, capture_output=True, text=True
+            )
+            updated += 1
+            
+        print(f"Google Sheet actualisé avec succès ({updated} évaluation(s) passée(s) en « Programmée »).")
+        return True
+    except Exception as e:
+        return False
+
+
 def send_results_to_cloud(results: list[dict[str, Any]]) -> None:
     if not results:
         return
-    # Mot de passe mémorisé uniquement sur ce PC (hors dépôt GitHub) : saisi une seule fois.
+
+    # Tentative prioritaire 1 : mise à jour directe et transparente via gsheets CLI (aucun mot de passe requis)
+    if update_sheet_via_gsheets_cli(results):
+        return
+
+    # Tentative 2 : via Apps Script Web App avec mot de passe
     pwd_file = Path.home() / ".cesag_coordination"
     pwd = os.environ.get("CESAG_COORD_PASSWORD", "").strip()
     if not pwd and pwd_file.exists():
