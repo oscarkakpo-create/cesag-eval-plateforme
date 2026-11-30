@@ -9,7 +9,7 @@
 function renderDashboard() {
   const stats = state.stats || computeStats(state.declarations);
   $("kpiTotal").textContent = String(stats.total);
-  if ($("kpiTotalSub")) $("kpiTotalSub").textContent = "35 modules actifs (Licence exclue)";
+  if ($("kpiTotalSub")) $("kpiTotalSub").textContent = `${stats.total} modules déclarés`;
   $("kpiPending").textContent = String(stats.a_programmer);
   $("kpiProgrammed").textContent = String(stats.programmee);
   $("kpiDone").textContent = String(stats.realisee);
@@ -21,9 +21,9 @@ function renderDashboard() {
   $("badgeTotalCount").textContent = String(stats.total);
   $("badgePendingCount").textContent = String(stats.a_programmer);
 
-  // Synthèse par Niveau (Master & MBA)
+  // Synthèse par Niveau (Licence, Master & MBA)
   const nivGrid = $("niveauSummaryGrid");
-  nivGrid.innerHTML = ["Master", "MBA"]
+  nivGrid.innerHTML = ["Licence", "Master", "MBA"]
     .map((niv) => {
       const d = stats.par_niveau?.[niv] || { total: 0, a_programmer: 0, programmee: 0, realisee: 0 };
       const pct = d.total ? Math.round(((d.programmee + d.realisee) / d.total) * 100) : 0;

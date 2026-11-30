@@ -158,7 +158,7 @@ function computeStats(items) {
   const total_repondants = items.reduce((acc, x) => acc + (Number(x.nb_repondants) || 0), 0);
 
   const par_niveau = {};
-  ["Master", "MBA"].forEach((niv) => {
+  ["Licence", "Master", "MBA"].forEach((niv) => {
     const sub = items.filter((x) => x.niveau === niv);
     par_niveau[niv] = {
       total: sub.length,
