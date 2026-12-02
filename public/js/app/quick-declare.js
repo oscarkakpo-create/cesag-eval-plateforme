@@ -136,21 +136,66 @@ function askProf(prog, ecue, classe, current) {
   });
 }
 
+const TRONC_COMMUN_S7_COHORTS = [
+  { code: "MGP 1", classe: "Master en Gestion des Projets - JOUR", courseId: "1687", shortLabel: "MGP 1 Jour" },
+  { code: "MGRH 1", classe: "Master en Gestion des Ressources Humaines", courseId: "1688", shortLabel: "MGRH 1" },
+  { code: "MMS 1", classe: "Master en Marketing et Stratégie", courseId: "1689", shortLabel: "MMS 1" },
+];
+
+function getTroncCommunS7Targets(prog, ecue, currentClasse) {
+  if (!prog || !ecue || normalizeText(ecue.semestre) !== "semestre 7") return [];
+  const curClsNorm = normalizeText(currentClasse);
+  const isMember = TRONC_COMMUN_S7_COHORTS.some((c) => normalizeText(c.classe) === curClsNorm);
+  if (!isMember) return [];
+
+  const titleNorm = normalizeText(ecue.titre);
+  const targets = [];
+  for (const cohort of TRONC_COMMUN_S7_COHORTS) {
+    if (normalizeText(cohort.classe) === curClsNorm) continue;
+    const targetProg = (state.catalog.programs || []).find((p) => p.code === cohort.code);
+    if (!targetProg) continue;
+    const targetEcue = (targetProg.ecues || []).find(
+      (e) => normalizeText(e.semestre) === "semestre 7" && normalizeText(e.titre) === titleNorm
+    );
+    if (!targetEcue) continue;
+    if (findExistingDeclarationForClass(cohort.classe, targetEcue.titre)) continue;
+    targets.push({ prog: targetProg, ecue: targetEcue, classe: cohort.classe, courseId: cohort.courseId, shortLabel: cohort.shortLabel });
+  }
+  return targets;
+}
+
 function confirmQuick(prog, ecue, classe, prof, force = false) {
+  const tcTargets = getTroncCommunS7Targets(prog, ecue, classe);
+  const tcHtml = tcTargets.length
+    ? `<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;background:#F2F9F5;border:1px solid #C9E2D4;border-radius:8px;cursor:pointer;font-size:12.5px;text-align:left;">
+        <input id="qdTroncCommun" type="checkbox" checked style="margin-top:2px;accent-color:#0B5D3B;">
+        <span><strong>Tronc commun S7</strong> : déclarer aussi pour <strong>${escapeHtml(tcTargets.map((t) => t.shortLabel).join(" & "))}</strong> (même enseignant)</span>
+      </label>`
+    : "";
   showQuickStep({
     icon: SYM.alert, tone: "amber",
     kicker: "Confirmation",
     title: "Êtes-vous sûr ?",
     body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>Prof : <strong>${escapeHtml(prof)}</strong></p>
+      ${tcHtml}
       <p class="qd-notice">${SYM.bell}<span>En confirmant, ${NOTIF_TARGET} reçoit immédiatement une notification.</span></p>`,
     actions: [
       { label: "Non", sym: "no", onClick: () => askProf(prog, ecue, classe, prof) },
-      { label: "Oui, envoyer", sym: "send", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, force) },
+      {
+        label: "Oui, envoyer",
+        sym: "send",
+        primary: true,
+        onClick: () => {
+          const tcBox = $("qdTroncCommun");
+          const includeTc = tcBox ? tcBox.checked : false;
+          sendQuick(prog, ecue, classe, prof, force, includeTc);
+        },
+      },
     ],
   });
 }
 
-async function sendQuick(prog, ecue, classe, prof, force) {
+async function sendQuick(prog, ecue, classe, prof, force, includeTc = false) {
   showQuickStep({ kicker: ecue.titre, title: "Envoi en cours…", body: `<div class="qd-spinner" aria-hidden="true"></div>`, actions: [] });
   const modal = ensureQuickModal();
   modal.dataset.busy = "1";
@@ -179,33 +224,45 @@ async function sendQuick(prog, ecue, classe, prof, force) {
     moodle_course_id = String(prog.default_moodle_course_id);
   }
 
-  const item = {
-    niveau: prog.niveau,
-    programme: prog.code,
-    semestre: ecue.semestre,
-    classe,
-    code_ecue: ecue.code,
-    module: ecue.titre,
+  const dateClot = $("defaultDateCloture")?.value || "";
+  const buildQuickItem = (p, e, cls, cid) => ({
+    niveau: p.niveau,
+    programme: p.code,
+    semestre: e.semestre,
+    classe: cls,
+    code_ecue: e.code,
+    module: e.titre,
     intervenant: prof,
     date_ouverture: dateOuv,
-    date_cloture: $("defaultDateCloture")?.value || "",
+    date_cloture: dateClot,
     date_fin_module: dateOuv,
     declarant_nom,
     declarant_email,
-    moodle_course_id,
+    moodle_course_id: cid,
     observations: "",
     source: "formulaire_collegue",
-  };
+  });
+
+  const itemsToSend = [buildQuickItem(prog, ecue, classe, moodle_course_id)];
+  if (includeTc) {
+    for (const tc of getTroncCommunS7Targets(prog, ecue, classe)) {
+      itemsToSend.push(buildQuickItem(tc.prog, tc.ecue, tc.classe, tc.courseId));
+    }
+  }
+
   try {
-    await apiCreateDeclarations([item], force);
+    await apiCreateDeclarations(itemsToSend, force);
     delete modal.dataset.busy;
     triggerFlightTakeoff();
     renderAll();
+    const sentNote = itemsToSend.length > 1
+      ? `L'évaluation de <strong>${escapeHtml(ecue.titre)}</strong> (${itemsToSend.length} cohortes du Tronc commun S7) va être programmée sur Moodle.`
+      : `L'évaluation de <strong>${escapeHtml(ecue.titre)}</strong> va être programmée sur Moodle.`;
     showQuickStep({
       icon: SYM.checkFill, tone: "green qd-pop",
       kicker: "C'est parti",
       title: "C'est envoyé",
-      body: `<p class="qd-text">L'évaluation de <strong>${escapeHtml(ecue.titre)}</strong> va être programmée sur Moodle.</p>
+      body: `<p class="qd-text">${sentNote}</p>
       <p class="qd-notice is-sent">${SYM.bell}<span>Notification envoyée au Chargé de la Planification et du Suivi Évaluation.</span></p>`,
       actions: [{ label: "OK", primary: true, onClick: closeQuickModal }],
     });
@@ -219,7 +276,7 @@ async function sendQuick(prog, ecue, classe, prof, force) {
         body: `<p class="qd-text">Voulez-vous l'envoyer quand même ?</p>`,
         actions: [
           { label: "Non", sym: "no", onClick: closeQuickModal },
-          { label: "Oui", sym: "yes", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, true) },
+          { label: "Oui", sym: "yes", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, true, includeTc) },
         ],
       });
     } else {
@@ -230,7 +287,7 @@ async function sendQuick(prog, ecue, classe, prof, force) {
         body: `<p class="qd-text">${escapeHtml(err.message || "Erreur réseau")}. Réessayez dans un instant.</p>`,
         actions: [
           { label: "Fermer", onClick: closeQuickModal },
-          { label: "Réessayer", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, force) },
+          { label: "Réessayer", primary: true, onClick: () => sendQuick(prog, ecue, classe, prof, force, includeTc) },
         ],
       });
     }
