@@ -321,6 +321,20 @@ function renderEcueChecklist() {
   });
 
   let html = "";
+  const selectedInProg = Array.from(state.selectedEcues.values()).filter((x) => x.programme === prog.code);
+  if (selectedInProg.length > 0) {
+    html += `
+      <div id="multiDeclareBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:12px;background:#EEF6F1;border:1px solid #C9E2D4;border-radius:10px;">
+        <span style="font-size:13px;font-weight:700;color:#0B4D2E;">
+          ☑ ${selectedInProg.length} / 4 module(s) coché(s) pour déclaration groupée
+        </span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnClearMulti" class="btn btn-soft btn-sm">Effacer</button>
+          <button type="button" id="btnSubmitMulti" class="btn btn-primary btn-sm">Déclarer la sélection (${selectedInProg.length})</button>
+        </div>
+      </div>
+    `;
+  }
   groups.forEach((items, header) => {
     const [semPart, uePart] = header.split(" :: ");
     html += `<div class="ue-group-header"><span>${escapeHtml(uePart)}</span><span>${escapeHtml(semPart)}</span></div>`;
@@ -334,17 +348,15 @@ function renderEcueChecklist() {
           normalizeText(d.programme) === normalizeText(prog.code) &&
           normalizeText(MODULE_ALIASES[d.module] || d.module) === normalizeText(e.titre)
         ) || null;
-      const existingBadge = existing
-        ? `<span class="status-badge status-${escapeHtml(existing.statut)}">${escapeHtml(STATUT_LABELS[existing.statut] || existing.statut)}</span>`
-        : "";
+      const canReopen = existing && (existing.statut === "Programmee" || existing.statut === "Realisee");
       const hoursInfo = e.total_h ? `${e.total_h}h` : "";
       html += `
-        <button type="button" class="ecue-item ecue-quick ${existing ? "is-locked" : ""}" data-quick-code="${escapeHtml(e.code)}" ${existing ? 'disabled aria-disabled="true" title="Déjà déclaré : non modifiable"' : ""}>
-          <div class="ecue-item-body">
+        <div class="ecue-item ecue-quick ${existing ? "is-locked" : ""} ${isSelected ? "is-selected" : ""}" style="display:flex;align-items:center;gap:10px;">
+          ${!existing ? `<input type="checkbox" class="ecue-multi-check" data-multi-code="${escapeHtml(e.code)}" ${isSelected ? "checked" : ""} title="Cocher pour déclarer plusieurs modules (max 4)" aria-label="Cocher ${escapeHtml(e.titre)}" style="width:18px;height:18px;accent-color:#0B5D3B;cursor:pointer;flex-shrink:0;">` : ""}
+          <button type="button" class="ecue-item-body" data-quick-code="${escapeHtml(e.code)}" ${existing ? 'disabled aria-disabled="true" title="Déjà déclaré : non modifiable"' : ""} style="background:transparent;border:0;text-align:left;padding:0;flex:1;cursor:${existing ? "default" : "pointer"};color:inherit;">
             <div class="ecue-item-top">
               <span class="ecue-code">${escapeHtml(e.code)}</span>
               <span class="ecue-title">${escapeHtml(e.titre)}</span>
-
             </div>
             <div class="ecue-meta">
               <span>${escapeHtml(e.annee || "")}</span>
@@ -352,11 +364,16 @@ function renderEcueChecklist() {
               ${e.cm ? `<span>CM ${e.cm}h</span>` : ""}
               ${e.td_tp ? `<span>TD ${e.td_tp}h</span>` : ""}
             </div>
+          </button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${existing
+              ? `<span class="ecue-quick-cta is-locked lock-${escapeHtml(existing.statut)}">${SYM.lock}<span>${escapeHtml(LOCK_LABELS[existing.statut] || "Déjà déclaré")}</span></span>`
+              : `<button type="button" class="ecue-quick-cta" data-quick-code="${escapeHtml(e.code)}" style="border:0;cursor:pointer;">${SYM.check}<span>Terminé</span></button>`}
+            ${canReopen
+              ? `<button type="button" class="btn btn-xs btn-soft" data-reopen-code="${escapeHtml(e.code)}" title="Demander une réouverture de 3 jours" style="font-size:11.5px;padding:4px 8px;border:1px solid #C9962A;color:#8C6418;background:#FFFBEB;">↻ Rouvrir (+3j)</button>`
+              : ""}
           </div>
-          ${existing
-            ? `<span class="ecue-quick-cta is-locked lock-${escapeHtml(existing.statut)}">${SYM.lock}<span>${escapeHtml(LOCK_LABELS[existing.statut] || "Déjà déclaré")}</span></span>`
-            : `<span class="ecue-quick-cta">${SYM.check}<span>Terminé</span></span>`}
-        </button>
+        </div>
       `;
     });
   });
@@ -364,8 +381,51 @@ function renderEcueChecklist() {
   container.innerHTML = html;
   container.querySelectorAll("[data-quick-code]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.disabled) return;
       const ecue = ecues.find((item) => item.code === btn.dataset.quickCode);
       if (ecue) openQuickDeclare(prog, ecue);
     });
   });
+  container.querySelectorAll("[data-multi-code]").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const ecue = ecues.find((item) => item.code === cb.dataset.multiCode);
+      if (!ecue) return;
+      const key = `${prog.id}::${ecue.code}`;
+      if (cb.checked) {
+        if (state.selectedEcues.size >= 4) {
+          cb.checked = false;
+          showToast("Maximum 4 modules à la fois pour garder l'envoi rapide et léger.", "error");
+          return;
+        }
+        addSelectedEcue(prog, ecue);
+      } else {
+        state.selectedEcues.delete(key);
+        renderEcueChecklist();
+      }
+    });
+  });
+  container.querySelectorAll("[data-reopen-code]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ecue = ecues.find((item) => item.code === btn.dataset.reopenCode);
+      if (!ecue) return;
+      const existing = findExistingDeclarationForClass(currentClasse, ecue.titre) ||
+        state.declarations.find((d) =>
+          d.statut !== "Annulee" &&
+          normalizeText(d.programme) === normalizeText(prog.code) &&
+          normalizeText(MODULE_ALIASES[d.module] || d.module) === normalizeText(ecue.titre)
+        ) || null;
+      if (existing) openReopenModal(prog, ecue, existing);
+    });
+  });
+  const btnClearMulti = $("btnClearMulti");
+  if (btnClearMulti) {
+    btnClearMulti.addEventListener("click", () => {
+      state.selectedEcues.clear();
+      renderEcueChecklist();
+    });
+  }
+  const btnSubmitMulti = $("btnSubmitMulti");
+  if (btnSubmitMulti) {
+    btnSubmitMulti.addEventListener("click", () => openMultiQuickModal(prog));
+  }
 }

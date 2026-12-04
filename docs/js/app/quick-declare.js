@@ -297,6 +297,10 @@ async function sendQuick(prog, ecue, classe, prof, force, includeTc = false) {
 function addSelectedEcue(prog, ecue) {
   const key = `${prog.id}::${ecue.code}`;
   if (state.selectedEcues.has(key)) return;
+  if (state.selectedEcues.size >= 4) {
+    showToast("Maximum 4 modules à la fois.", "error");
+    return;
+  }
   const dateOuv = $("defaultDateOuverture")?.value || todayIso();
   const dateClot = $("defaultDateCloture")?.value || "";
   state.selectedEcues.set(key, {
@@ -311,6 +315,216 @@ function addSelectedEcue(prog, ecue) {
     date_cloture: dateClot,
     date_fin_module: dateOuv,
     observations: "",
+  });
+  renderEcueChecklist();
+}
+
+function addDaysIso(iso, days) {
+  const base = iso ? new Date(`${iso}T12:00:00`) : new Date();
+  base.setDate(base.getDate() + days);
+  return base.toISOString().slice(0, 10);
+}
+
+function resolveCourseIdForClass(prog, classe) {
+  let cid = "";
+  if (prog && prog.classes_suggerees && prog.moodle_course_ids) {
+    const clsNorm = normalizeText(classe);
+    const idx = prog.classes_suggerees.findIndex((c) => normalizeText(c) === clsNorm);
+    if (idx >= 0 && prog.moodle_course_ids[idx]) cid = String(prog.moodle_course_ids[idx]);
+  }
+  if (!cid && prog?.moodle_course_id) cid = String(prog.moodle_course_id);
+  if (!cid && prog?.default_moodle_course_id) cid = String(prog.default_moodle_course_id);
+  return cid;
+}
+
+function openMultiQuickModal(prog) {
+  const classe = $("classeInput").value.trim();
+  if (!classe) {
+    showToast("Choisissez d'abord votre cohorte.", "error");
+    $("classeInput").focus();
+    return;
+  }
+  const entries = Array.from(state.selectedEcues.values()).filter((x) => x.programme === prog.code).slice(0, 4);
+  if (!entries.length) return;
+
+  let profile = {};
+  try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
+  const savedEmail = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
+
+  const fieldsHtml = entries.map((e, i) => `
+    <div style="margin-bottom:10px;text-align:left;">
+      <label class="form-label" for="qdMultiProf_${i}" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">
+        ${i + 1}. ${escapeHtml(e.module)}
+      </label>
+      <input id="qdMultiProf_${i}" class="input input-sm" type="text" list="intervenantsDatalist" value="${escapeHtml(e.intervenant || "")}" placeholder="Nom de l'enseignant (ex : M. Diouf)" autocomplete="off">
+    </div>
+  `).join("");
+
+  showQuickStep({
+    icon: SYM.person, tone: "green",
+    kicker: `${classe} · ${entries.length} module(s)`,
+    title: "Renseigner les enseignants",
+    body: `${fieldsHtml}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #E5E7EB;text-align:left;">
+        <label class="form-label" for="qdMultiEmail" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Votre email CESAG (pour recevoir la copie récapitulative)</label>
+        <input id="qdMultiEmail" class="input input-sm" type="email" value="${escapeHtml(savedEmail)}" placeholder="prenom.nom@cesag.edu.sn">
+      </div>`,
+    actions: [
+      { label: "Annuler", onClick: closeQuickModal },
+      {
+        label: `Envoyer (${entries.length})`,
+        sym: "send",
+        primary: true,
+        onClick: async () => {
+          const profs = [];
+          for (let i = 0; i < entries.length; i++) {
+            const inp = $(`qdMultiProf_${i}`);
+            const v = (inp?.value || "").trim();
+            if (!v) {
+              inp?.classList.add("qd-invalid");
+              inp?.focus();
+              return;
+            }
+            profs.push(v);
+          }
+          const email = ($("qdMultiEmail")?.value || "").trim();
+          const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
+          if (email) {
+            if ($("declarantEmail")) $("declarantEmail").value = email;
+            localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ declarant_nom, declarant_email: email }));
+          }
+          const dateOuv = $("defaultDateOuverture")?.value || todayIso();
+          const dateClot = $("defaultDateCloture")?.value || "";
+          const cid = resolveCourseIdForClass(prog, classe);
+          const payload = entries.map((e, i) => ({
+            niveau: prog.niveau,
+            programme: prog.code,
+            semestre: e.semestre,
+            classe,
+            code_ecue: e.code_ecue,
+            module: e.module,
+            intervenant: profs[i],
+            date_ouverture: dateOuv,
+            date_cloture: dateClot,
+            date_fin_module: dateOuv,
+            declarant_nom,
+            declarant_email: email,
+            moodle_course_id: cid,
+            observations: "",
+            source: "formulaire_collegue_lot",
+          }));
+
+          showQuickStep({ kicker: `${entries.length} module(s)`, title: "Envoi en cours…", body: `<div class="qd-spinner" aria-hidden="true"></div>`, actions: [] });
+          const modal = ensureQuickModal();
+          modal.dataset.busy = "1";
+          try {
+            await apiCreateDeclarations(payload, false);
+            delete modal.dataset.busy;
+            entries.forEach((e) => state.selectedEcues.delete(e.key));
+            triggerFlightTakeoff();
+            renderAll();
+            showQuickStep({
+              icon: SYM.checkFill, tone: "green qd-pop",
+              kicker: "C'est parti",
+              title: `${payload.length} module(s) envoyé(s)`,
+              body: `<p class="qd-text">Vos ${payload.length} évaluations vont être programmées sur Moodle.</p>
+                <p class="qd-notice is-sent">${SYM.bell}<span>Notification envoyée au Chargé de la Planification et du Suivi Évaluation.</span></p>`,
+              actions: [{ label: "OK", primary: true, onClick: closeQuickModal }],
+            });
+          } catch (err) {
+            delete modal.dataset.busy;
+            showQuickStep({
+              icon: SYM.xmark, tone: "red",
+              kicker: "Envoi groupé",
+              title: err.status === 409 ? "Un module est déjà déclaré" : "L'envoi n'a pas abouti",
+              body: `<p class="qd-text">${escapeHtml(err.message || "Erreur réseau")}</p>`,
+              actions: [{ label: "Fermer", onClick: closeQuickModal }],
+            });
+          }
+        },
+      },
+    ],
+  });
+}
+
+function openReopenModal(prog, ecue, existing) {
+  const classe = $("classeInput").value.trim() || existing.classe || "";
+  let profile = {};
+  try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
+  const savedEmail = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
+  const ouv = todayIso();
+  const clo = addDaysIso(ouv, 3);
+
+  showQuickStep({
+    icon: SYM.alert, tone: "amber",
+    kicker: `${classe} · Réouverture (+3 jours)`,
+    title: `Rouvrir : ${ecue.titre} ?`,
+    body: `<p class="qd-text">Demander la réouverture temporaire du <strong>${escapeHtml(ouv)}</strong> au <strong>${escapeHtml(clo)}</strong>.</p>
+      <div style="text-align:left;margin-top:8px;">
+        <label class="form-label" for="qdReopenMotif" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Motif (facultatif)</label>
+        <input id="qdReopenMotif" class="input input-sm" type="text" placeholder="Ex : Taux de participation insuffisant">
+        <label class="form-label" for="qdReopenEmail" style="display:block;font-size:12px;font-weight:700;margin:8px 0 4px;">Votre email CESAG (confirmation)</label>
+        <input id="qdReopenEmail" class="input input-sm" type="email" value="${escapeHtml(savedEmail)}" placeholder="prenom.nom@cesag.edu.sn">
+      </div>`,
+    actions: [
+      { label: "Annuler", onClick: closeQuickModal },
+      {
+        label: "Demander réouverture (+3j)",
+        sym: "send",
+        primary: true,
+        onClick: async () => {
+          const motif = ($("qdReopenMotif")?.value || "").trim();
+          const email = ($("qdReopenEmail")?.value || "").trim();
+          const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
+          if (email) {
+            if ($("declarantEmail")) $("declarantEmail").value = email;
+            localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ declarant_nom, declarant_email: email }));
+          }
+          const cid = existing.moodle_course_id || resolveCourseIdForClass(prog, classe);
+          const item = {
+            niveau: prog.niveau,
+            programme: prog.code,
+            semestre: ecue.semestre,
+            classe,
+            code_ecue: ecue.code,
+            module: ecue.titre,
+            intervenant: existing.intervenant || "Enseignant",
+            date_ouverture: ouv,
+            date_cloture: clo,
+            date_fin_module: ouv,
+            declarant_nom,
+            declarant_email: email,
+            moodle_course_id: String(cid || ""),
+            observations: motif ? `DEMANDE DE RÉOUVERTURE (+3j) : ${motif}` : "DEMANDE DE RÉOUVERTURE (+3j)",
+            source: "demande_reouverture",
+          };
+          showQuickStep({ kicker: ecue.titre, title: "Envoi de la demande…", body: `<div class="qd-spinner" aria-hidden="true"></div>`, actions: [] });
+          const modal = ensureQuickModal();
+          modal.dataset.busy = "1";
+          try {
+            await apiCreateDeclarations([item], true);
+            delete modal.dataset.busy;
+            renderAll();
+            showQuickStep({
+              icon: SYM.checkFill, tone: "green qd-pop",
+              kicker: "Réouverture demandée",
+              title: "Demande transmise (+3 jours)",
+              body: `<p class="qd-text">La réouverture de <strong>${escapeHtml(ecue.titre)}</strong> jusqu'au <strong>${escapeHtml(clo)}</strong> a été transmise à la coordination.</p>`,
+              actions: [{ label: "OK", primary: true, onClick: closeQuickModal }],
+            });
+          } catch (err) {
+            delete modal.dataset.busy;
+            showQuickStep({
+              icon: SYM.xmark, tone: "red",
+              kicker: ecue.titre,
+              title: "L'envoi n'a pas abouti",
+              body: `<p class="qd-text">${escapeHtml(err.message || "Erreur réseau")}</p>`,
+              actions: [{ label: "Fermer", onClick: closeQuickModal }],
+            });
+          }
+        },
+      },
+    ],
   });
 }
 
