@@ -104,11 +104,19 @@ function openQuickDeclare(prog, ecue) {
 }
 
 function askProf(prog, ecue, classe, current) {
+  let profile = {};
+  try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
+  const savedEmail = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
+
   showQuickStep({
     icon: SYM.person, tone: "green",
     kicker: ecue.titre,
     title: "Nom du prof",
-    body: `<input id="qdProf" class="input" type="text" list="intervenantsDatalist" placeholder="Ex : M. Diouf" value="${escapeHtml(current)}" autocomplete="off" aria-label="Nom du prof">`,
+    body: `<input id="qdProf" class="input" type="text" list="intervenantsDatalist" placeholder="Ex : M. Diouf" value="${escapeHtml(current)}" autocomplete="off" aria-label="Nom du prof">
+      <div style="margin-top:10px;text-align:left;">
+        <label class="form-label" for="qdSingleEmail" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Votre e-mail (facultatif — pour recevoir la confirmation)</label>
+        <input id="qdSingleEmail" class="input input-sm" type="email" value="${escapeHtml(savedEmail)}" placeholder="prenom.nom@cesag.edu.sn">
+      </div>`,
     actions: [
       { label: "Annuler", onClick: closeQuickModal },
       {
@@ -123,16 +131,22 @@ function askProf(prog, ecue, classe, current) {
             inp.focus();
             return;
           }
+          const email = ($("qdSingleEmail")?.value || "").trim();
+          const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
+          if ($("declarantEmail")) $("declarantEmail").value = email;
+          localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ declarant_nom, declarant_email: email }));
           confirmQuick(prog, ecue, classe, prof);
         },
       },
     ],
   });
-  $("qdProf").addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter") {
-      ev.preventDefault();
-      $("qdActions").querySelector(".btn-primary").click();
-    }
+  ["qdProf", "qdSingleEmail"].forEach((id) => {
+    $(id)?.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        $("qdActions").querySelector(".btn-primary").click();
+      }
+    });
   });
 }
 
@@ -165,6 +179,11 @@ function getTroncCommunS7Targets(prog, ecue, currentClasse) {
 }
 
 function confirmQuick(prog, ecue, classe, prof, force = false) {
+  let profile = {};
+  try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
+  const email = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
+  const emailLine = email ? `<br>Notification : <strong>${escapeHtml(email)}</strong>` : "";
+
   const tcTargets = getTroncCommunS7Targets(prog, ecue, classe);
   const tcHtml = tcTargets.length
     ? `<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;background:#F2F9F5;border:1px solid #C9E2D4;border-radius:8px;cursor:pointer;font-size:12.5px;text-align:left;">
@@ -176,7 +195,7 @@ function confirmQuick(prog, ecue, classe, prof, force = false) {
     icon: SYM.alert, tone: "amber",
     kicker: "Confirmation",
     title: "Êtes-vous sûr ?",
-    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>Prof : <strong>${escapeHtml(prof)}</strong></p>
+    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>Prof : <strong>${escapeHtml(prof)}</strong>${emailLine}</p>
       ${tcHtml}
       <p class="qd-notice">${SYM.bell}<span>En confirmant, ${NOTIF_TARGET} reçoit immédiatement une notification.</span></p>`,
     actions: [
