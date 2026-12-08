@@ -470,6 +470,78 @@
       "subcat_id": 380,
       "total_feedbacks": 36,
       "url": "https://formations.cesagonline.com/course/view.php?id=2131&section=1"
+    },
+    {
+      "course_id": 2132,
+      "classe": "MGP 2 Soir",
+      "fullname": "Master en Gestion des Projets - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2132&section=1"
+    },
+    {
+      "course_id": 2133,
+      "classe": "MGRH 2 Soir",
+      "fullname": "Master en Gestion des Ressources Humaines - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2133&section=1"
+    },
+    {
+      "course_id": 2134,
+      "classe": "MMS 2 Soir",
+      "fullname": "Master en Marketing et Stratégie - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2134&section=1"
+    },
+    {
+      "course_id": 2135,
+      "classe": "ME3P 2",
+      "fullname": "Master en Évaluation des Projets, Programmes et Politiques - M2",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2135&section=1"
+    },
+    {
+      "course_id": 2136,
+      "classe": "MDGL 2",
+      "fullname": "Master en Décentralisation et Gouvernance Locale - M2",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2136&section=1"
+    },
+    {
+      "course_id": 2137,
+      "classe": "MCGF 2 Soir",
+      "fullname": "Master en Comptabilité et Gestion Financière - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2137&section=1"
+    },
+    {
+      "course_id": 2139,
+      "classe": "MDBFA 2 Soir",
+      "fullname": "Master en Droit, Banque, Finance, Assurance - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2139&section=1"
+    },
+    {
+      "course_id": 2138,
+      "classe": "MIAGE 3",
+      "fullname": "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L3",
+      "niveau": "Licence",
+      "subcat_id": 378,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2138&section=1"
     }
   ],
   "programs": [
@@ -7892,7 +7964,7 @@
         "SEMESTRE 6"
       ],
       "classes_suggerees": [
-        "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L2"
+        "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L3"
       ],
       "ecue_count": 21,
       "ecues": [
@@ -8171,11 +8243,11 @@
         }
       ],
       "moodle_course_ids": [
-        1674
+        2138
       ],
-      "default_moodle_course_id": 1674,
-      "moodle_course_id": 1677,
-      "moodle_course_name": "Licence en Gestion - L3"
+      "default_moodle_course_id": 2138,
+      "moodle_course_id": 2138,
+      "moodle_course_name": "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L3"
     },
     {
       "id": "licence-decogef-1",
@@ -11806,7 +11878,8 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Comptabilité et Gestion Financière - M2"
+        "Master en Comptabilité et Gestion Financière - M2",
+        "Master en Comptabilité et Gestion Financière - M2 - SOIR"
       ],
       "ecue_count": 27,
       "ecues": [
@@ -12163,7 +12236,8 @@
         }
       ],
       "moodle_course_ids": [
-        1692
+        1692,
+        2137
       ],
       "default_moodle_course_id": 1692,
       "moodle_course_id": 1692,
@@ -12612,7 +12686,8 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Droit, Banque, Finance, Assurance - M2"
+        "Master en Droit, Banque, Finance, Assurance - M2",
+        "Master en Droit, Banque, Finance, Assurance - M2 - SOIR"
       ],
       "ecue_count": 29,
       "ecues": [
@@ -12995,7 +13070,8 @@
         }
       ],
       "moodle_course_ids": [
-        1694
+        1694,
+        2139
       ],
       "default_moodle_course_id": 1694,
       "moodle_course_id": 1694,
@@ -13014,7 +13090,8 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Droit, Banque, Finance, Assurance - M2"
+        "Master en Droit, Banque, Finance, Assurance - M2",
+        "Master en Droit, Banque, Finance, Assurance - M2 - SOIR"
       ],
       "ecue_count": 30,
       "ecues": [
@@ -13410,7 +13487,8 @@
         }
       ],
       "moodle_course_ids": [
-        1694
+        1694,
+        2139
       ],
       "default_moodle_course_id": 1694,
       "moodle_course_id": 1694,
@@ -13805,7 +13883,7 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Évaluation des Projets, Programmes et Politiques"
+        "Master en Évaluation des Projets, Programmes et Politiques - M2"
       ],
       "ecue_count": 26,
       "ecues": [
@@ -14149,11 +14227,11 @@
         }
       ],
       "moodle_course_ids": [
-        1691
+        2135
       ],
-      "default_moodle_course_id": 1691,
-      "moodle_course_id": 1691,
-      "moodle_course_name": "Master en Évaluation des Projets, Programmes et Politiques"
+      "default_moodle_course_id": 2135,
+      "moodle_course_id": 2135,
+      "moodle_course_name": "Master en Évaluation des Projets, Programmes et Politiques - M2"
     },
     {
       "id": "master-mgp-1",
@@ -14637,8 +14715,7 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Gestion des Projets - JOUR",
-        "Master en Gestion des Projets - SOIR"
+        "Master en Gestion des Projets - M2 - SOIR"
       ],
       "ecue_count": 29,
       "ecues": [
@@ -15021,12 +15098,11 @@
         }
       ],
       "moodle_course_ids": [
-        1687,
-        1710
+        2132
       ],
-      "default_moodle_course_id": 1687,
-      "moodle_course_id": 1687,
-      "moodle_course_name": "Master en Gestion des Projets - JOUR"
+      "default_moodle_course_id": 2132,
+      "moodle_course_id": 2132,
+      "moodle_course_name": "Master en Gestion des Projets - M2 - SOIR"
     },
     {
       "id": "master-mms-1",
@@ -15508,7 +15584,7 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Marketing et Stratégie"
+        "Master en Marketing et Stratégie - M2 - SOIR"
       ],
       "ecue_count": 32,
       "ecues": [
@@ -15930,11 +16006,11 @@
         }
       ],
       "moodle_course_ids": [
-        1689
+        2134
       ],
-      "default_moodle_course_id": 1689,
-      "moodle_course_id": 1689,
-      "moodle_course_name": "Master en Marketing et Stratégie"
+      "default_moodle_course_id": 2134,
+      "moodle_course_id": 2134,
+      "moodle_course_name": "Master en Marketing et Stratégie - M2 - SOIR"
     },
     {
       "id": "master-mgrh-1",
@@ -16390,7 +16466,7 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Gestion des Ressources Humaines"
+        "Master en Gestion des Ressources Humaines - M2 - SOIR"
       ],
       "ecue_count": 22,
       "ecues": [
@@ -16682,11 +16758,11 @@
         }
       ],
       "moodle_course_ids": [
-        1688
+        2133
       ],
-      "default_moodle_course_id": 1688,
-      "moodle_course_id": 1688,
-      "moodle_course_name": "Master en Gestion des Ressources Humaines"
+      "default_moodle_course_id": 2133,
+      "moodle_course_id": 2133,
+      "moodle_course_name": "Master en Gestion des Ressources Humaines - M2 - SOIR"
     },
     {
       "id": "master-msmd-finance-1",
@@ -18216,7 +18292,7 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Évaluation des Projets, Programmes et Politiques"
+        "Master en Décentralisation et Gouvernance Locale - M2"
       ],
       "ecue_count": 18,
       "ecues": [
@@ -18456,11 +18532,11 @@
         }
       ],
       "moodle_course_ids": [
-        1691
+        2136
       ],
-      "default_moodle_course_id": 1691,
-      "moodle_course_id": 1687,
-      "moodle_course_name": "Master en Gestion des Projets - JOUR"
+      "default_moodle_course_id": 2136,
+      "moodle_course_id": 2136,
+      "moodle_course_name": "Master en Décentralisation et Gouvernance Locale - M2"
     },
     {
       "id": "master-descogef-1",
@@ -26145,6 +26221,14 @@
     "MBA en Management de la Performance Publique",
     "MBA en Management des Services de Santé",
     "MBA en Économie de la Santé",
+    "MCGF 2 Soir",
+    "MDBFA 2 Soir",
+    "MDGL 2",
+    "ME3P 2",
+    "MGP 2 Soir",
+    "MGRH 2 Soir",
+    "MIAGE 3",
+    "MMS 2 Soir",
     "Master en Audit et Contrôle de Gestion - JOUR",
     "Master en Audit et Contrôle de Gestion - SOIR",
     "Master en Banque et Finance",

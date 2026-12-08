@@ -70,6 +70,7 @@ MOODLE_COURSES_372 = [
     {"course_id": 1682, "classe": "LTCF", "fullname": "Licence en Techniques Comptables et Financières 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     {"course_id": 2120, "classe": "LTBF 3", "fullname": "Licence en Techniques Bancaires et Financières 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     {"course_id": 2121, "classe": "LEGP 3", "fullname": "Licence en Entrepreneuriat et Gestion des Projets 3e année", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
+    {"course_id": 2138, "classe": "MIAGE 3", "fullname": "Licence en Méthodes Informatiques Appliquées à la Gestion des Entreprises - L3", "niveau": "Licence", "subcat_id": 378, "total_feedbacks": 36},
     # MASTER 1 (379)
     {"course_id": 1683, "classe": "MACG 1 Jour", "fullname": "Master en Audit et Contrôle de Gestion - JOUR", "niveau": "Master", "subcat_id": 379, "total_feedbacks": 36},
     {"course_id": 1684, "classe": "MCGF 1 Jour", "fullname": "Master en Comptabilité et Gestion Financière - JOUR", "niveau": "Master", "subcat_id": 379, "total_feedbacks": 36},
@@ -94,6 +95,13 @@ MOODLE_COURSES_372 = [
     {"course_id": 1711, "classe": "MCCA 2 Soir", "fullname": "Master en Comptabilité, Contrôle et Audit - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     {"course_id": 2130, "classe": "MACG 2 Jour", "fullname": "Master en Audit et Contrôle de Gestion - M2 - JOUR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     {"course_id": 2131, "classe": "MACG 2 Soir", "fullname": "Master en Audit et Contrôle de Gestion - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2132, "classe": "MGP 2 Soir", "fullname": "Master en Gestion des Projets - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2133, "classe": "MGRH 2 Soir", "fullname": "Master en Gestion des Ressources Humaines - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2134, "classe": "MMS 2 Soir", "fullname": "Master en Marketing et Stratégie - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2135, "classe": "ME3P 2", "fullname": "Master en Évaluation des Projets, Programmes et Politiques - M2", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2136, "classe": "MDGL 2", "fullname": "Master en Décentralisation et Gouvernance Locale - M2", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2137, "classe": "MCGF 2 Soir", "fullname": "Master en Comptabilité et Gestion Financière - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2139, "classe": "MDBFA 2 Soir", "fullname": "Master en Droit, Banque, Finance, Assurance - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     # MBA & DESCOGEF (375)
     {"course_id": 1697, "classe": "MBA AG", "fullname": "MBA en Administration et Gestion", "niveau": "MBA", "subcat_id": 375, "total_feedbacks": 36},
     {"course_id": 1698, "classe": "MBA ACG", "fullname": "MBA en Audit et Contrôle de Gestion", "niveau": "MBA", "subcat_id": 375, "total_feedbacks": 36},
