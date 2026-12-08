@@ -92,6 +92,8 @@ MOODLE_COURSES_372 = [
     {"course_id": 1695, "classe": "MSMD 2", "fullname": "Master en Sciences du Management et de la Décision - M2", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     {"course_id": 1696, "classe": "MBF", "fullname": "Master en Banque et Finance", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     {"course_id": 1711, "classe": "MCCA 2 Soir", "fullname": "Master en Comptabilité, Contrôle et Audit - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2130, "classe": "MACG 2 Jour", "fullname": "Master en Audit et Contrôle de Gestion - M2 - JOUR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
+    {"course_id": 2131, "classe": "MACG 2 Soir", "fullname": "Master en Audit et Contrôle de Gestion - M2 - SOIR", "niveau": "Master", "subcat_id": 380, "total_feedbacks": 36},
     # MBA & DESCOGEF (375)
     {"course_id": 1697, "classe": "MBA AG", "fullname": "MBA en Administration et Gestion", "niveau": "MBA", "subcat_id": 375, "total_feedbacks": 36},
     {"course_id": 1698, "classe": "MBA ACG", "fullname": "MBA en Audit et Contrôle de Gestion", "niveau": "MBA", "subcat_id": 375, "total_feedbacks": 36},

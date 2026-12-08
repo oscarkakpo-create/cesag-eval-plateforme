@@ -452,6 +452,24 @@
       "subcat_id": 375,
       "total_feedbacks": 36,
       "url": "https://formations.cesagonline.com/course/view.php?id=1706&section=1"
+    },
+    {
+      "course_id": 2130,
+      "classe": "MACG 2 Jour",
+      "fullname": "Master en Audit et Contrôle de Gestion - M2 - JOUR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2130&section=1"
+    },
+    {
+      "course_id": 2131,
+      "classe": "MACG 2 Soir",
+      "fullname": "Master en Audit et Contrôle de Gestion - M2 - SOIR",
+      "niveau": "Master",
+      "subcat_id": 380,
+      "total_feedbacks": 36,
+      "url": "https://formations.cesagonline.com/course/view.php?id=2131&section=1"
     }
   ],
   "programs": [
@@ -10980,8 +10998,8 @@
         "SEMESTRE 10"
       ],
       "classes_suggerees": [
-        "Master en Audit et Contrôle de Gestion - JOUR",
-        "Master en Audit et Contrôle de Gestion - SOIR"
+        "Master en Audit et Contrôle de Gestion - M2 - JOUR",
+        "Master en Audit et Contrôle de Gestion - M2 - SOIR"
       ],
       "ecue_count": 29,
       "ecues": [
@@ -11364,12 +11382,12 @@
         }
       ],
       "moodle_course_ids": [
-        1683,
-        1707
+        2130,
+        2131
       ],
-      "default_moodle_course_id": 1683,
-      "moodle_course_id": 1683,
-      "moodle_course_name": "Master en Audit et Contrôle de Gestion - JOUR"
+      "default_moodle_course_id": 2130,
+      "moodle_course_id": 2130,
+      "moodle_course_name": "Master en Audit et Contrôle de Gestion - M2 - JOUR"
     },
     {
       "id": "master-mcgf-1",
@@ -26118,6 +26136,8 @@
     "Licence en Sciences du Management et de la Décision 3e année spéciale",
     "Licence en Techniques Bancaires et Financières 3e année",
     "Licence en Techniques Comptables et Financières 3e année",
+    "MACG 2 Jour",
+    "MACG 2 Soir",
     "MBA en Administration et Gestion",
     "MBA en Audit et Contrôle de Gestion",
     "MBA en Gestion des Projets",
