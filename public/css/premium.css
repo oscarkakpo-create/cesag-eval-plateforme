@@ -751,3 +751,30 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cesag-green); 
 .ecue-legend .lg-todo { color: var(--cesag-green); background: #fff; border-color: var(--cesag-green-line); }
 .ecue-legend .lg-open { color: #B42318; background: #FDECEC; border-color: #F4C7C3; }
 .ecue-legend .lg-closed { color: #0F6B3A; background: #EAF7EF; border-color: #BFE3CC; }
+
+/* =====================================================================
+   Cours regroupé : plusieurs profs pour un même module (fenêtre « Nom du prof »)
+   ===================================================================== */
+.qd-extra { display: grid; gap: 8px; margin-top: 8px; }
+.qd-extra:empty { display: none; }
+.qd-extra-row { display: flex; gap: 8px; align-items: center; }
+.qd-extra-row .input { flex: 1; }
+.qd-remove { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--cesag-border-strong); background: #fff; color: var(--text-muted); cursor: pointer; }
+.qd-remove:hover { color: #C62828; border-color: #F1C9C9; background: #FCEDED; }
+.qd-remove .sym { width: 16px; height: 16px; }
+.qd-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--cesag-green); cursor: pointer; }
+.qd-link:hover { text-decoration: underline; }
+.qd-link[hidden] { display: none; }
+.qd-link .sym { width: 18px; height: 18px; }
+.qd-link-red { color: #B42318; }
+.qd-regroupe-info {
+  margin-top: 8px; padding: 12px 14px; border-radius: 10px; text-align: left;
+  background: #FDECEC; border: 1px solid #F4C7C3; border-left: 4px solid #B42318;
+  color: #5C1A14; font-size: 13px; line-height: 1.5;
+  animation: qd-in .18s var(--ease);
+}
+.qd-regroupe-info[hidden] { display: none; }
+.qd-regroupe-info > strong { display: block; color: #B42318; margin-bottom: 4px; }
+.qd-regroupe-info p { margin: 0 0 6px; }
+.qd-regroupe-info .qd-link { margin-top: 2px; }
+.qd-regroupe-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #FDECEC; color: #B42318; border: 1px solid #F4C7C3; font-size: 11.5px; font-weight: 700; }

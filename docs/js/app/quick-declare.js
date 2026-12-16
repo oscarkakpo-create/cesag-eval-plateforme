@@ -103,6 +103,14 @@ function openQuickDeclare(prog, ecue) {
   });
 }
 
+// Cours regroupé : un même module fait par la classe avec plusieurs profs
+// (ex. groupe A, B, C). Une seule évaluation, profs séparés par " ; ".
+const PROF_SEP = " ; ";
+const MAX_PROFS = 5;
+function splitProfs(value) {
+  return String(value || "").split(/\s*;\s*/).map((s) => s.trim()).filter(Boolean);
+}
+
 function askProf(prog, ecue, classe, current) {
   let profile = {};
   try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
@@ -112,7 +120,15 @@ function askProf(prog, ecue, classe, current) {
     icon: SYM.person, tone: "green",
     kicker: ecue.titre,
     title: "Nom du prof",
-    body: `<input id="qdProf" class="input" type="text" list="intervenantsDatalist" placeholder="Ex : M. Diouf" value="${escapeHtml(current)}" autocomplete="off" aria-label="Nom du prof">
+    body: `<input id="qdProf" class="input qd-prof-input" type="text" list="intervenantsDatalist" placeholder="Ex : M. Diouf" value="${escapeHtml(splitProfs(current)[0] || "")}" autocomplete="off" aria-label="Nom du prof">
+      <div id="qdExtraProfs" class="qd-extra"></div>
+      <button type="button" id="qdRegroupeToggle" class="qd-link qd-link-red" aria-expanded="false" aria-controls="qdRegroupeInfo">${SYM.alert}<span>Cours regroupé (plusieurs profs) ?</span></button>
+      <div id="qdRegroupeInfo" class="qd-regroupe-info" hidden>
+        <strong>Attention : cours regroupé</strong>
+        <p>Un cours regroupé, c'est <strong>un même module suivi par la classe</strong> mais <strong>assuré par plusieurs profs</strong>. Par exemple, le groupe A l'a fait avec un prof, le groupe B avec un autre, le groupe C avec un troisième.</p>
+        <p>Indiquez <strong>le nom de chaque prof</strong> : une seule évaluation sera ouverte, et les étudiants préciseront leur prof dans le formulaire.</p>
+        <button type="button" id="qdAddProf" class="qd-link">${SYM.person}<span>Ajouter un autre prof</span></button>
+      </div>
       <div style="margin-top:10px;text-align:left;">
         <label class="form-label" for="qdSingleEmail" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Votre e-mail (facultatif — pour recevoir la confirmation)</label>
         <input id="qdSingleEmail" class="input input-sm" type="email" value="${escapeHtml(savedEmail)}" placeholder="prenom.nom@cesag.edu.sn">
@@ -125,12 +141,16 @@ function askProf(prog, ecue, classe, current) {
         primary: true,
         onClick: () => {
           const inp = $("qdProf");
-          const prof = (inp.value || "").trim();
-          if (!prof) {
+          const names = Array.from(document.querySelectorAll("#qdBody .qd-prof-input"))
+            .map((i) => (i.value || "").trim())
+            .filter(Boolean)
+            .filter((n, i, all) => all.findIndex((m) => normalizeText(m) === normalizeText(n)) === i);
+          if (!names.length) {
             inp.classList.add("qd-invalid");
             inp.focus();
             return;
           }
+          const prof = names.join(PROF_SEP);
           const email = ($("qdSingleEmail")?.value || "").trim();
           const declarant_nom = ($("declarantNom")?.value || "").trim() || profile.declarant_nom || "Responsable de programme";
           if ($("declarantEmail")) $("declarantEmail").value = email;
@@ -140,13 +160,46 @@ function askProf(prog, ecue, classe, current) {
       },
     ],
   });
-  ["qdProf", "qdSingleEmail"].forEach((id) => {
-    $(id)?.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") {
-        ev.preventDefault();
-        $("qdActions").querySelector(".btn-primary").click();
-      }
-    });
+  const extraBox = $("qdExtraProfs");
+  const info = $("qdRegroupeInfo");
+  const toggle = $("qdRegroupeToggle");
+  const addBtn = $("qdAddProf");
+  const refreshAdd = () => {
+    addBtn.hidden = document.querySelectorAll("#qdBody .qd-prof-input").length >= MAX_PROFS;
+  };
+  const addProfRow = (val) => {
+    const row = document.createElement("div");
+    row.className = "qd-extra-row";
+    row.innerHTML = `<input class="input qd-prof-input" type="text" list="intervenantsDatalist" placeholder="Nom de l'autre prof" value="${escapeHtml(val || "")}" autocomplete="off" aria-label="Nom d'un autre prof"><button type="button" class="qd-remove" aria-label="Retirer ce prof">${SYM.no}</button>`;
+    row.querySelector(".qd-remove").addEventListener("click", () => { row.remove(); refreshAdd(); });
+    extraBox.appendChild(row);
+    refreshAdd();
+    return row.querySelector("input");
+  };
+  const openRegroupe = () => {
+    info.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+  };
+  toggle.addEventListener("click", () => {
+    if (info.hidden) {
+      openRegroupe();
+      if (!extraBox.children.length) addProfRow("").focus();
+    } else {
+      info.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+  addBtn.addEventListener("click", () => addProfRow("").focus());
+  const others = splitProfs(current).slice(1);
+  if (others.length) {
+    openRegroupe();
+    others.forEach((n) => addProfRow(n));
+  }
+  $("qdBody").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && ev.target.matches(".qd-prof-input, #qdSingleEmail")) {
+      ev.preventDefault();
+      $("qdActions").querySelector(".btn-primary").click();
+    }
   });
 }
 
@@ -195,7 +248,9 @@ function confirmQuick(prog, ecue, classe, prof, force = false) {
     icon: SYM.alert, tone: "amber",
     kicker: "Confirmation",
     title: "Êtes-vous sûr ?",
-    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>Prof : <strong>${escapeHtml(prof)}</strong>${emailLine}</p>
+    body: `<p class="qd-text"><strong>${escapeHtml(ecue.titre)}</strong><br><span style="font-size:12px;color:var(--cesag-green-dark);font-weight:700;">${escapeHtml(prog.niveau)} ${ecue.annee ? "· " + escapeHtml(ecue.annee) : ""}</span> · ${escapeHtml(classe)}<br>${splitProfs(prof).length > 1
+        ? `<span class="qd-regroupe-tag">Cours regroupé</span> Profs : <strong>${splitProfs(prof).map((n) => escapeHtml(n)).join(", ")}</strong>`
+        : `Prof : <strong>${escapeHtml(prof)}</strong>`}${emailLine}</p>
       ${tcHtml}
       <p class="qd-notice">${SYM.bell}<span>En confirmant, ${NOTIF_TARGET} reçoit immédiatement une notification.</span></p>`,
     actions: [
@@ -258,7 +313,9 @@ async function sendQuick(prog, ecue, classe, prof, force, includeTc = false) {
     declarant_nom,
     declarant_email,
     moodle_course_id: cid,
-    observations: "",
+    observations: splitProfs(prof).length > 1
+      ? `Cours regroupé : ${splitProfs(prof).length} profs (${splitProfs(prof).join(", ")})`
+      : "",
     source: "formulaire_collegue",
   });
 
