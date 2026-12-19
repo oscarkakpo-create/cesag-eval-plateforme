@@ -29,6 +29,7 @@ import html
 import json
 import os
 import re
+import sys
 import getpass
 import unicodedata
 import urllib.request
@@ -89,23 +90,31 @@ def plan_dates(item: dict[str, Any]) -> tuple[str, str]:
 
 
 async def login_moodle(session_file: Path) -> None:
-    """Ouvre un vrai navigateur sur Moodle ; on s'y connecte, la session est enregistrée."""
+    """Ouvre un vrai navigateur sur Moodle ; on s'y connecte, puis on confirme au clavier.
+
+    La fenêtre ne se ferme jamais toute seule : c'est la touche Entrée qui valide.
+    """
     from playwright.async_api import async_playwright
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=False)
         ctx = await browser.new_context()
         page = await ctx.new_page()
-        await page.goto(f"{MOODLE_BASE_URL}/login/index.php")
+        try:
+            await page.goto(f"{MOODLE_BASE_URL}/login/index.php", timeout=120000)
+        except Exception as exc:  # réseau lent : la fenêtre reste ouverte pour réessayer
+            print(f"La page Moodle tarde à s'ouvrir ({type(exc).__name__}). Actualisez-la dans la fenêtre.")
         print("Connectez-vous à Moodle dans la fenêtre qui vient de s'ouvrir.")
-        print("Le script continue tout seul dès que la connexion est faite (5 minutes maximum).")
-        for _ in range(300):
-            await page.wait_for_timeout(1000)
-            if "login/index.php" not in page.url and await page.locator(".usermenu, #user-menu-toggle, .userbutton").count():
+        while True:
+            await asyncio.to_thread(input, "Une fois connecté(e), revenez ici et appuyez sur Entrée... ")
+            if not ctx.pages:
+                await browser.close()
+                raise RuntimeError("La fenêtre Moodle a été fermée avant la validation. Relancez la connexion.")
+            page = ctx.pages[-1]
+            connecte = "login/" not in page.url and await page.locator(".usermenu .userbutton, #user-menu-toggle").count()
+            if connecte:
                 break
-        else:
-            await browser.close()
-            raise RuntimeError("Connexion Moodle non détectée après 5 minutes.")
+            print("Connexion pas encore détectée : terminez la connexion dans la fenêtre, puis Entrée.")
         await ctx.storage_state(path=str(session_file))
         await browser.close()
     print(f"Connexion Moodle enregistrée dans {session_file.name} (ne pas partager ce fichier).")
@@ -581,4 +590,15 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(1)
+    except Exception as exc:  # garder une trace lisible, à transmettre en cas de panne
+        import traceback
+
+        journal = ROOT_DIR / "data" / "derniere_erreur.txt"
+        journal.parent.mkdir(exist_ok=True)
+        journal.write_text(traceback.format_exc(), encoding="utf-8")
+        print(f"\nERREUR : {exc}\nDétails enregistrés dans data/derniere_erreur.txt")
+        sys.exit(1)

@@ -38,7 +38,9 @@ Application dédiée à la planification et au suivi-évaluation des enseignemen
 Le site ne touche jamais Moodle : il prépare la liste des modules « À programmer ». La programmation se fait **depuis votre ordinateur**, au choix :
 
 ### Façon 1 — le script (recommandé)
-Dans le dossier `moodle/`, double-cliquer dans l'ordre :
+**Le plus simple :** dans le dossier `moodle/`, double-cliquer sur `Lanceur_Windows.bat` (Windows) ou `Lanceur_Mac.command` (Mac ; la première fois : clic droit → Ouvrir). Il installe ce qui manque (Python requis) puis affiche un menu.
+
+Les fichiers numérotés ci-dessous restent utilisables sous Windows. Double-cliquer dans l'ordre :
 
 | Fichier | Quand | Ce qu'il fait |
 |---|---|---|

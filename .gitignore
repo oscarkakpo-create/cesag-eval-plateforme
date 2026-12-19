@@ -7,3 +7,6 @@ moodle_session.json
 __pycache__/
 *.tmp
 .DS_Store
+.venv-win/
+.venv-mac/
+data/derniere_erreur.txt
