@@ -427,6 +427,19 @@ function openMultiQuickModal(prog) {
   try { profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "{}"); } catch (_e) { profile = {}; }
   const savedEmail = ($("declarantEmail")?.value || "").trim() || profile.declarant_email || "";
 
+  // Tronc commun S7 : les mêmes modules sont aussi déclarés pour les autres masters
+  const tcLabels = new Set();
+  entries.forEach((e) => {
+    getTroncCommunS7Targets(prog, { semestre: e.semestre, titre: e.module }, classe)
+      .forEach((tc) => tcLabels.add(tc.shortLabel));
+  });
+  const tcMultiHtml = tcLabels.size
+    ? `<label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;background:#F2F9F5;border:1px solid #C9E2D4;border-radius:8px;cursor:pointer;font-size:12.5px;text-align:left;">
+        <input id="qdMultiTroncCommun" type="checkbox" checked style="margin-top:2px;accent-color:#0B5D3B;">
+        <span><strong>Tronc commun S7</strong> : déclarer aussi ces modules pour <strong>${escapeHtml(Array.from(tcLabels).join(" & "))}</strong> (mêmes enseignants)</span>
+      </label>`
+    : "";
+
   const fieldsHtml = entries.map((e, i) => `
     <div style="margin-bottom:10px;text-align:left;">
       <label class="form-label" for="qdMultiProf_${i}" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">
@@ -440,7 +453,7 @@ function openMultiQuickModal(prog) {
     icon: SYM.person, tone: "green",
     kicker: `${classe} · ${entries.length} module(s)`,
     title: "Renseigner les enseignants",
-    body: `${fieldsHtml}
+    body: `${fieldsHtml}${tcMultiHtml}
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid #E5E7EB;text-align:left;">
         <label class="form-label" for="qdMultiEmail" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Votre email CESAG (pour recevoir la copie récapitulative)</label>
         <input id="qdMultiEmail" class="input input-sm" type="email" value="${escapeHtml(savedEmail)}" placeholder="prenom.nom@cesag.edu.sn">
@@ -489,6 +502,30 @@ function openMultiQuickModal(prog) {
             observations: "",
             source: "formulaire_collegue_lot",
           }));
+          const includeTcMulti = $("qdMultiTroncCommun") ? $("qdMultiTroncCommun").checked : false;
+          if (includeTcMulti) {
+            entries.forEach((e, i) => {
+              getTroncCommunS7Targets(prog, { semestre: e.semestre, titre: e.module }, classe).forEach((tc) => {
+                payload.push({
+                  niveau: tc.prog.niveau,
+                  programme: tc.prog.code,
+                  semestre: tc.ecue.semestre,
+                  classe: tc.classe,
+                  code_ecue: tc.ecue.code,
+                  module: tc.ecue.titre,
+                  intervenant: profs[i],
+                  date_ouverture: dateOuv,
+                  date_cloture: dateClot,
+                  date_fin_module: dateOuv,
+                  declarant_nom,
+                  declarant_email: email,
+                  moodle_course_id: tc.courseId,
+                  observations: `Tronc commun S7 (déclaré depuis ${classe})`,
+                  source: "formulaire_collegue_lot",
+                });
+              });
+            });
+          }
 
           showQuickStep({ kicker: `${entries.length} module(s)`, title: "Envoi en cours…", body: `<div class="qd-spinner" aria-hidden="true"></div>`, actions: [] });
           const modal = ensureQuickModal();
