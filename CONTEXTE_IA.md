@@ -52,6 +52,8 @@ Une ligne par module déclaré (onglet `Declarations`). Colonnes principales :
 
 **Règle de clôture** (`applyClosingRule`, `storage.js`) : une évaluation `Programmee` s'affiche « Clôturé » dès que sa `date_cloture` est passée.
 
+**Tronc commun (semestre 7) :** MGP 1 Jour, MGRH 1 et MMS 1 suivent les **mêmes modules** au S7, chacun dans sa spécialité sur Moodle. Un module déclaré pour l'une de ces cohortes est proposé pour les deux autres (case « Tronc commun S7 », cochée par défaut), en déclaration simple comme en sélection multiple, avec le même enseignant. Configuration : `TRONC_COMMUN_GROUPS` dans `public/js/app/quick-declare.js` (groupe « Jour » ; groupe « Soir » avec MGP 1 Soir, à compléter quand les cohortes du soir de MGRH 1 et MMS 1 existeront). Le semestre 8 n'est pas concerné tant que sa configuration n'est pas fixée.
+
 **Doublons :** une même paire *classe + module* ne peut être déclarée qu'une fois, sauf statut `Annulee` ou envoi forcé (réponse HTTP 409 sinon).
 
 ## 4. Règles de sécurité et de confidentialité (à respecter)

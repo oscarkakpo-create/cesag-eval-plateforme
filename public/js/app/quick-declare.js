@@ -203,26 +203,57 @@ function askProf(prog, ecue, classe, current) {
   });
 }
 
-const TRONC_COMMUN_S7_COHORTS = [
-  { code: "MGP 1", classe: "Master en Gestion des Projets - JOUR", courseId: "1687", shortLabel: "MGP 1 Jour" },
-  { code: "MGRH 1", classe: "Master en Gestion des Ressources Humaines", courseId: "1688", shortLabel: "MGRH 1" },
-  { code: "MMS 1", classe: "Master en Marketing et Stratégie", courseId: "1689", shortLabel: "MMS 1" },
+/* ---------------------------------------------------------------------------
+   TRONC COMMUN : des spécialités différentes qui suivent les MÊMES modules.
+   Chaque cohorte reste dans sa spécialité sur Moodle, mais un module déclaré
+   pour l'une est aussi déclaré pour les autres du même groupe (même enseignant).
+   - Groupe « Jour » : MGP 1 Jour, MGRH 1, MMS 1, semestre 7.
+   - Groupe « Soir » : MGP 1 Soir seul pour l'instant. Ajouter ici MGRH 1 Soir
+     et MMS 1 Soir quand leurs cohortes existeront dans le catalogue.
+   - Semestre 8 : volontairement absent, en attente de sa configuration.
+   Pour ajouter une cohorte : { code, classe (nom exact de la cohorte Moodle),
+   courseId (numéro du cours Moodle), shortLabel (nom court affiché) }.
+--------------------------------------------------------------------------- */
+const TRONC_COMMUN_GROUPS = [
+  {
+    nom: "Jour",
+    semestres: ["semestre 7"],
+    cohorts: [
+      { code: "MGP 1", classe: "Master en Gestion des Projets - JOUR", courseId: "1687", shortLabel: "MGP 1 Jour" },
+      { code: "MGRH 1", classe: "Master en Gestion des Ressources Humaines", courseId: "1688", shortLabel: "MGRH 1" },
+      { code: "MMS 1", classe: "Master en Marketing et Stratégie", courseId: "1689", shortLabel: "MMS 1" },
+    ],
+  },
+  {
+    nom: "Soir",
+    semestres: ["semestre 7"],
+    cohorts: [
+      { code: "MGP 1", classe: "Master en Gestion des Projets - SOIR", courseId: "1710", shortLabel: "MGP 1 Soir" },
+      // { code: "MGRH 1", classe: "…nom exact de la cohorte du soir…", courseId: "…", shortLabel: "MGRH 1 Soir" },
+      // { code: "MMS 1", classe: "…nom exact de la cohorte du soir…", courseId: "…", shortLabel: "MMS 1 Soir" },
+    ],
+  },
 ];
 
+// Autres cohortes du même tronc commun pour ce module (déjà déclarées exclues).
+// Le nom historique est gardé : il est appelé depuis plusieurs endroits.
 function getTroncCommunS7Targets(prog, ecue, currentClasse) {
-  if (!prog || !ecue || normalizeText(ecue.semestre) !== "semestre 7") return [];
+  if (!prog || !ecue) return [];
+  const semNorm = normalizeText(ecue.semestre);
   const curClsNorm = normalizeText(currentClasse);
-  const isMember = TRONC_COMMUN_S7_COHORTS.some((c) => normalizeText(c.classe) === curClsNorm);
-  if (!isMember) return [];
+  const group = TRONC_COMMUN_GROUPS.find((g) =>
+    g.semestres.includes(semNorm) && g.cohorts.some((c) => normalizeText(c.classe) === curClsNorm)
+  );
+  if (!group) return [];
 
   const titleNorm = normalizeText(ecue.titre);
   const targets = [];
-  for (const cohort of TRONC_COMMUN_S7_COHORTS) {
+  for (const cohort of group.cohorts) {
     if (normalizeText(cohort.classe) === curClsNorm) continue;
     const targetProg = (state.catalog.programs || []).find((p) => p.code === cohort.code);
     if (!targetProg) continue;
     const targetEcue = (targetProg.ecues || []).find(
-      (e) => normalizeText(e.semestre) === "semestre 7" && normalizeText(e.titre) === titleNorm
+      (e) => normalizeText(e.semestre) === semNorm && normalizeText(e.titre) === titleNorm
     );
     if (!targetEcue) continue;
     if (findExistingDeclarationForClass(cohort.classe, targetEcue.titre)) continue;
