@@ -10,3 +10,4 @@ __pycache__/
 .venv-win/
 .venv-mac/
 data/derniere_erreur.txt
+data/relances_envoyees.json

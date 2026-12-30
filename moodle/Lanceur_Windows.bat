@@ -21,13 +21,17 @@ echo.
 echo   1. Simulation (rien n'est modifie sur Moodle)
 echo   2. Programmer sur Moodle
 echo   3. Se connecter (ou se reconnecter) a Moodle
-echo   4. Quitter
+echo   4. Relances etudiants : simulation (rien n'est publie)
+echo   5. Relancer les etudiants (annonce Moodle 3 jours avant la cloture)
+echo   6. Quitter
 set "choix="
-set /p choix="Votre choix (1 a 4) : "
+set /p choix="Votre choix (1 a 6) : "
 if "%choix%"=="1" goto simulation
 if "%choix%"=="2" goto programmer
 if "%choix%"=="3" goto connexion
-if "%choix%"=="4" exit /b 0
+if "%choix%"=="4" goto relance_simulation
+if "%choix%"=="5" goto relancer
+if "%choix%"=="6" exit /b 0
 goto menu
 
 :simulation
@@ -45,6 +49,19 @@ goto menu
 
 :connexion
 "%PY%" scripts\program_moodle_evaluations.py --connexion
+goto menu
+
+:relance_simulation
+"%PY%" scripts\relancer_etudiants.py
+goto menu
+
+:relancer
+if not exist moodle_session.json "%PY%" scripts\program_moodle_evaluations.py --connexion
+if not exist moodle_session.json goto menu
+echo ATTENTION : une annonce de rappel va etre publiee dans les cours concernes (etudiants notifies).
+set "ok=n"
+set /p ok="Continuer ? (o/n) : "
+if /i "%ok%"=="o" "%PY%" scripts\relancer_etudiants.py --execute --voir
 goto menu
 
 :sanspython

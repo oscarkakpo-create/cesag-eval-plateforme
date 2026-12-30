@@ -118,6 +118,15 @@ La liste est lue directement dans le Google Sheet. Après `--execute`, le script
 ### Façon 2 — une IA qui pilote le navigateur
 Onglet *Automatisation* → **Copier le prompt IA**. Le prompt liste les modules avec leurs dates et reprend le protocole ci-dessus. L'IA suit ce protocole à la main dans Moodle (session d'Oscar déjà connectée), puis rend `resultats_moodle.json`. Oscar vérifie ensuite sur Moodle.
 
+### Relancer les étudiants (annonce Moodle avant la clôture)
+Script `scripts/relancer_etudiants.py` (menus 4 et 5 des lanceurs `moodle/Lanceur_*`). Règle : chaque évaluation « Feedback ouvert » dont la `date_cloture` tombe dans les **3 prochains jours** reçoit **une seule** relance. Les évaluations d'un même cours sont regroupées en **une annonce** publiée dans le forum « Annonces » du cours (notification et e-mail Moodle à chaque étudiant inscrit, envoi immédiat).
+| Étape | Commande |
+|---|---|
+| Simulation (ne publie rien) | `python scripts/relancer_etudiants.py` |
+| Premier essai sur un seul cours | `python scripts/relancer_etudiants.py --execute --voir --cours 1687` |
+| Publier les relances du jour | `python scripts/relancer_etudiants.py --execute` |
+Le journal local `data/relances_envoyees.json` (ignoré par git) empêche toute double relance. À lancer une fois par jour ouvré.
+
 ## 7. Développer sur ce dépôt
 
 - Modifier `public/`, puis `python scripts/sync_gh_pages.py` (sinon la CI échoue).
