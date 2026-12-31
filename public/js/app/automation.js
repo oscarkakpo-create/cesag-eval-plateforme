@@ -51,6 +51,7 @@ function renderAutomationTab() {
   );
 
   $("gasUrlInput").value = state.gasUrl;
+  $("gasUrlInput").readOnly = Boolean(OFFICIAL_GAS_URL);
   if (CONFIG.SPREADSHEET_URL) {
     $("masterSheetBox").classList.remove("hidden");
     $("masterSheetLink").href = CONFIG.SPREADSHEET_URL;

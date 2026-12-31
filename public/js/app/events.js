@@ -97,7 +97,11 @@ function bindEvents() {
             d.id, d.statut, d.niveau, d.programme, d.classe, d.code_ecue, d.module,
             d.intervenant, d.date_fin_module, d.cmid, d.lien_moodle, d.nb_repondants ?? "",
           ]
-            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+            .map((v) => {
+              let s = String(v ?? "");
+              if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // pas de formule à l'ouverture dans Excel
+              return `"${s.replace(/"/g, '""')}"`;
+            })
             .join(";")
         )
       );
@@ -302,6 +306,10 @@ function bindEvents() {
 
   // Cloud GAS config
   $("btnSaveGasUrl").addEventListener("click", async () => {
+    if (OFFICIAL_GAS_URL) {
+      showToast("L'adresse du Google Sheet est fixée par le site (config.js) et ne se modifie pas ici.", "warn");
+      return;
+    }
     const url = $("gasUrlInput").value.trim();
     if (!url) {
       showToast("Collez l'URL Web App Google Apps Script.", "warn");
@@ -323,6 +331,10 @@ function bindEvents() {
   });
 
   $("btnClearGasUrl").addEventListener("click", async () => {
+    if (OFFICIAL_GAS_URL) {
+      showToast("Le site reste connecté au Google Sheet officiel.", "warn");
+      return;
+    }
     state.gasUrl = "";
     localStorage.removeItem(STORAGE_KEY_GAS);
     await detectBackend();

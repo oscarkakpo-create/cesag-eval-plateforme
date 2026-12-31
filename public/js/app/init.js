@@ -169,10 +169,12 @@ async function init() {
   initCockpitMode();
   initGuideModal();
   initPlanningAuth();
-  await detectBackend();
+  // Les boutons répondent tout de suite, sans attendre la réponse de Google.
   renderNiveauPills();
   renderProgramSelect(true);
   bindEvents();
+  renderAll();
+  await detectBackend();
   renderAll();
 }
 

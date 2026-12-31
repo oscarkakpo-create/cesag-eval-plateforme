@@ -16,11 +16,20 @@ const STATUT_LABELS = {
 };
 
 const CONFIG = window.CESAG_CONFIG || {};
-const INITIAL_API_PARAM = new URLSearchParams(window.location.search).get("api") || "";
+// Adresse officielle du script Google : fixée dans config.js, jamais par un paramètre d'URL
+// (un lien piégé « ?api=… » pourrait sinon détourner le mot de passe de la coordination).
+const OFFICIAL_GAS_URL = CONFIG.GAS_WEB_APP_URL || "";
+if (OFFICIAL_GAS_URL) localStorage.removeItem(STORAGE_KEY_GAS);
+
+/** Renvoie le lien seulement s'il pointe vers Moodle CESAG en https, sinon "". */
+function safeMoodleUrl(url) {
+  const s = String(url || "").trim();
+  return /^https:\/\/formations\.cesagonline\.com\//i.test(s) ? s : "";
+}
 
 const state = {
   mode: "static", // "local" | "cloud" | "static"
-  gasUrl: INITIAL_API_PARAM || localStorage.getItem(STORAGE_KEY_GAS) || CONFIG.GAS_WEB_APP_URL || "",
+  gasUrl: OFFICIAL_GAS_URL || localStorage.getItem(STORAGE_KEY_GAS) || "",
   catalog: window.CESAG_CATALOG || { programs: [], moodle_courses: [], intervenants_connus: [], classes_connues: [] },
   declarations: [],
   stats: null,

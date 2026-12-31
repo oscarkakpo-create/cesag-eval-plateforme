@@ -34,8 +34,18 @@ async function detectBackend() {
         return;
       }
     } catch (_err) {
-      showToast("URL Google Apps Script inaccessible ; bascule sur le stockage local.", "warn");
+      // on traite ci-dessous
     }
+    if (OFFICIAL_GAS_URL) {
+      // Jamais de bascule silencieuse en « mode navigateur » : les envois iront quand même
+      // vers Google, et s'ils échouent, le collègue le saura.
+      state.mode = "cloud";
+      state.cloudUnreachable = true;
+      updateStorageBadge();
+      showToast("Connexion au Google Sheet momentanément impossible. Vérifiez internet ; vos envois seront signalés s'ils échouent.", "warn");
+      return;
+    }
+    showToast("URL Google Apps Script inaccessible ; bascule sur le stockage local.", "warn");
   }
 
   try {
@@ -123,6 +133,7 @@ async function apiCreateDeclarations(items, force = false) {
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(withToken({ action: "submit", items, force })),
       });
+      state.cloudUnreachable = false;
     } catch (netErr) {
       // « Failed to fetch » : Google enregistre souvent la ligne mais la réponse se perd
       // (réseau lent, notification e-mail). On relit la Google Sheet avant de crier à l'échec.
@@ -133,7 +144,9 @@ async function apiCreateDeclarations(items, force = false) {
         const saved = new Set(state.declarations.filter((d) => d.statut !== "Annulee").map(key));
         if (items.every((it) => saved.has(key(it)))) return { ok: true, recovered: true };
       } catch (_e) { /* relecture impossible */ }
-      throw netErr;
+      const err = new Error("Connexion à Google impossible : votre déclaration n'a PAS été envoyée. Vérifiez votre connexion internet puis réessayez.");
+      err.cause = netErr;
+      throw err;
     }
     const data = await res.json();
     checkGasAuth(data);

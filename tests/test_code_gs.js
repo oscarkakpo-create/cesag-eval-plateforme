@@ -38,6 +38,17 @@ ok(adm.email_intervenant==='','e-mail de l\'enseignant jamais enregistré');
 ok(post({action:'update',id,patch:{statut:'Programmee',cmid:'1234'},token:tok}).updated===1,'update avec jeton');
 ok(get({action:'list',token:tok}).declarations[0].lien_moodle.includes('1234'),'lien Moodle généré');
 ok(post({action:'update',id,patch:{statut:'Pirate'},token:tok}).updated===1 && get({action:'list',token:tok}).declarations[0].statut==='Programmee','statut invalide ignoré');
+// Google Sheets renvoie la valeur sans l'apostrophe : on le simule, puis on réécrit la ligne.
+{ const col=vm.runInContext('HEADERS',ctx).indexOf('intervenant'); const row=rows.findIndex(x=>x[0]===id); rows[row][col]='=HYPERLINK("x")';
+  post({action:'update',id,patch:{observations:'ok'},token:tok});
+  ok(String(rows[row][col]).startsWith("'="),'formule neutralisée aussi lors d\'une mise à jour'); }
+post({action:'update',id,patch:{lien_moodle:'javascript:alert(1)'},token:tok});
+ok(!String(get({action:'list',token:tok}).declarations[0].lien_moodle).startsWith('javascript'),'lien Moodle piégé refusé');
+post({action:'importResults',results:[{id,lien_moodle:'https://pirate.example/x',statut:'Pirate',cmid:'abc'}],token:tok});
+{ const d=get({action:'list',token:tok}).declarations[0]; ok(!d.lien_moodle.includes('pirate')&&d.statut==='Programmee'&&d.cmid!=='abc','importResults : valeurs invalides ignorées'); }
+{ props.NOTIFY_EMAILS='coord@cesag.edu.sn'; const before=mails; post({action:'submit',items:[{classe:'L2',module:'Stats',declarant_email:'victime@exemple.com'}]});
+  const mid=mails; post({action:'submit',items:[{classe:'L2',module:'Compta',declarant_email:'collegue@cesag.edu.sn'}]});
+  ok(mid-before<=1 && mails-mid===(mid-before)+1,'copie e-mail envoyée seulement aux adresses CESAG'); }
 ok(post({action:'submit',items:[{classe:'L1',module:'Maths'}]}).status===409,'doublon -> 409');
 ok(post({action:'submit',items:[{classe:'',module:'X'}]}).status===400,'classe vide -> 400');
 ok(post({action:'delete',id,token:tok}).deleted===id,'delete avec jeton');

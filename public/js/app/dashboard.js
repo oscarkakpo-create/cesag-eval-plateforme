@@ -134,8 +134,9 @@ function renderDeclarationsTable() {
         ? "badge-master"
         : "badge-mba";
 
-      const moodleCell = d.lien_moodle
-        ? `<a class="moodle-link" href="${escapeHtml(d.lien_moodle)}" target="_blank" rel="noopener">CMID ${escapeHtml(d.cmid || "Ouvrir")} ↗</a>`
+      const lienSur = safeMoodleUrl(d.lien_moodle);
+      const moodleCell = lienSur
+        ? `<a class="moodle-link" href="${escapeHtml(lienSur)}" target="_blank" rel="noopener">CMID ${escapeHtml(d.cmid || "Ouvrir")} ↗</a>`
         : d.moodle_course_id
         ? `<a class="moodle-link" href="${MOODLE_BASE_URL}/course/view.php?id=${escapeHtml(d.moodle_course_id)}&section=1" target="_blank" rel="noopener">Cours #${escapeHtml(d.moodle_course_id)} ↗</a>`
         : `<span class="muted-small">—</span>`;

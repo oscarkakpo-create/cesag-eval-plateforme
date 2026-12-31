@@ -16,7 +16,8 @@
 
 const SHEET_DECL = "Declarations";
 const SHEET_KPI = "Synthese_KPI";
-const DEFAULT_NOTIFY_EMAILS = "oscar.kakpo@cesag.edu.sn, oscarkakpo@gmail.com";
+// Destinataires des alertes : propriété du script NOTIFY_EMAILS (menu « Configurer les notifications »),
+// sinon le propriétaire du script. Aucune adresse n'est écrite dans le code (dépôt public).
 const ALLOWED_STATUTS = { A_programmer: true, Programmee: true, Realisee: true, Annulee: true };
 const HEADERS = [
   "id", "statut", "niveau", "programme", "semestre", "classe",
@@ -43,7 +44,7 @@ function configureNotifyEmails() {
   const current = getNotifyRecipients();
   const resp = ui.prompt(
     "Notifications e-mail (Outlook / Gmail)",
-    "Entrez une ou plusieurs adresses séparées par une virgule (ex: oscarkakpo@gmail.com, prenom.nom@cesag.edu.sn) :\nActuel : " + current,
+    "Entrez une ou plusieurs adresses séparées par une virgule (ex: prenom.nom@cesag.edu.sn, autre.adresse@gmail.com) :\nActuel : " + current,
     ui.ButtonSet.OK_CANCEL
   );
   if (resp.getSelectedButton() === ui.Button.OK) {
@@ -136,6 +137,18 @@ function submitRateExceeded() {
   return n > SUBMIT_RATE_PER_MINUTE;
 }
 
+/** Empêche qu'une cellule texte devienne une formule quand la ligne est réécrite. */
+function safeCell(v) {
+  if (typeof v !== "string") return v;
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+/** N'accepte qu'un lien https vers Moodle CESAG. */
+function safeMoodleLink(v) {
+  const s = String(v || "").trim();
+  return /^https:\/\/formations\.cesagonline\.com\//i.test(s) ? s.slice(0, MAX_FIELD_LENGTH) : "";
+}
+
 function clean(v) {
   if (v === null || v === undefined) return "";
   let s = String(v).trim().slice(0, MAX_FIELD_LENGTH);
@@ -159,7 +172,12 @@ function escapeHtml(str) {
 
 function getNotifyRecipients() {
   const custom = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAILS");
-  return (custom || DEFAULT_NOTIFY_EMAILS || "").trim();
+  if (custom) return custom.trim();
+  try {
+    return String(Session.getEffectiveUser().getEmail() || "").trim();
+  } catch (_e) {
+    return "";
+  }
 }
 
 function sendDeclarationNotification(items, ss) {
@@ -223,6 +241,8 @@ function sendDeclarationNotification(items, ss) {
       items.forEach((x) => {
         const em = String(x.declarant_email || "").trim().toLowerCase();
         if (!em || !emailRe.test(em) || recipientList.indexOf(em) !== -1) return;
+        // Copie réservée aux adresses CESAG : le formulaire public ne peut pas servir à écrire à n'importe qui.
+        if (!/@cesag\.edu\.sn$/.test(em)) return;
         if (!byDeclarant[em]) byDeclarant[em] = [];
         byDeclarant[em].push(x);
       });
@@ -492,7 +512,7 @@ function doPost(e) {
       }
 
       toAppend.forEach((rec) => {
-        sh.appendRow(HEADERS.map((h) => rec[h] ?? ""));
+        sh.appendRow(HEADERS.map((h) => safeCell(rec[h] ?? "")));
       });
       const mailResult = sendDeclarationNotification(toAppend, SpreadsheetApp.getActiveSpreadsheet());
       return jsonResponse({
@@ -561,7 +581,7 @@ function doPost(e) {
       });
 
       toAppend.forEach((rec) => {
-        sh.appendRow(HEADERS.map((h) => rec[h] ?? ""));
+        sh.appendRow(HEADERS.map((h) => safeCell(rec[h] ?? "")));
       });
       const mailResult = sendDeclarationNotification(toAppend, SpreadsheetApp.getActiveSpreadsheet());
       return jsonResponse({
@@ -583,7 +603,8 @@ function doPost(e) {
             const col = hdrs.indexOf(k);
             if (col !== -1 && k !== "id" && k !== "created_at") {
               if (k === "statut" && !ALLOWED_STATUTS[patch[k]]) return;
-              const v = patch[k];
+              if (k === "cmid" && patch[k] && !/^\d+$/.test(String(patch[k]))) return;
+              const v = k === "lien_moodle" && patch[k] ? safeMoodleLink(patch[k]) : patch[k];
               values[r][col] = v === null ? "" : (typeof v === "number" ? v : clean(v));
             }
           });
@@ -594,7 +615,7 @@ function doPost(e) {
           }
           const updCol = hdrs.indexOf("updated_at");
           if (updCol !== -1) values[r][updCol] = ts;
-          sh.getRange(r + 1, 1, 1, hdrs.length).setValues([values[r]]);
+          sh.getRange(r + 1, 1, 1, hdrs.length).setValues([values[r].map(safeCell)]);
           return jsonResponse({ updated: 1, id: targetId });
         }
       }
@@ -623,13 +644,19 @@ function doPost(e) {
           if (values[r][0] === res.id) {
             ["cmid", "lien_moodle", "statut", "date_ouverture", "date_cloture", "nb_repondants", "moodle_course_id", "observations"].forEach((k) => {
               const col = hdrs.indexOf(k);
-              if (col !== -1 && res[k] !== undefined && res[k] !== "") {
-                values[r][col] = res[k];
-              }
+              if (col === -1 || res[k] === undefined || res[k] === "" || res[k] === null) return;
+              let v = res[k];
+              if (k === "statut" && !ALLOWED_STATUTS[v]) return;
+              if ((k === "cmid" || k === "moodle_course_id") && !/^\d+$/.test(String(v))) return;
+              if (k === "lien_moodle") v = safeMoodleLink(v);
+              else if (k === "nb_repondants") v = Number.isFinite(Number(v)) ? Number(v) : "";
+              else v = clean(v);
+              if (v === "") return;
+              values[r][col] = v;
             });
             const updCol = hdrs.indexOf("updated_at");
             if (updCol !== -1) values[r][updCol] = ts;
-            sh.getRange(r + 1, 1, 1, hdrs.length).setValues([values[r]]);
+            sh.getRange(r + 1, 1, 1, hdrs.length).setValues([values[r].map(safeCell)]);
             updated++;
           }
         }
